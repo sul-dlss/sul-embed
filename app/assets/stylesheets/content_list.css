@@ -58,9 +58,10 @@
     .text {
       display: inline-block;
       margin-top: 0.25rem;
+      overflow-wrap: anywhere;
+      text-align: left;
       vertical-align: top;
       width: 130px;
-      text-align: left;
     }
   }
 
