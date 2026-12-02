@@ -46,8 +46,7 @@
 
     .sul-embed-thumb-stanford-only {
       background: url("stanford_s.svg") no-repeat;
-      background-position: bottom left;
-      padding-right: 20px;
+      background-position: bottom right;
       &.text {
         height: calc(
           100% - 0.75rem
@@ -59,8 +58,9 @@
       display: inline-block;
       margin-top: 0.25rem;
       vertical-align: top;
-      width: 130px;
+      width: 140px;
       text-align: left;
+      overflow-wrap: anywhere;
     }
   }
 
