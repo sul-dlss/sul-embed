@@ -9,10 +9,19 @@ import { captionCredentials, fetchCues } from "src/modules/captions"
 // only describe the language currently on screen.
 export default class extends Controller {
   static targets = ["outlet", "autoscroll", "button", "captionLanguageSelect"]
+  static values = {
+    start: Number,
+    language: String,
+  }
 
   initialize() {
     this.captions = []
     this.transcripts = {}
+  }
+
+  // Open the transcript in the requested language when loaded
+  connect() {
+    if (this.hasLanguageValue) this.selectedLanguage = this.languageValue
   }
 
   // When the media-loaded event occurs, store the handle to the player
@@ -46,7 +55,22 @@ export default class extends Controller {
     this.player.loaded = true
     this.revealButton()
     this.setupTranscriptLanguageSwitching()
-    return this.renderCues()
+    return this.renderCues().then(() => this.showStart())
+  }
+
+  // Show the transcript at the time requested in the start URL parameter, if any.
+  // Uses the requested time rather than the player's, because the player may
+  // not have finished seeking there yet.
+  showStart() {
+    if (!this.hasStartValue || this.startShown || !this.renderedTranscript)
+      return
+    if (!this.player.closest("[data-media-player-start-value]")) return
+
+    this.startShown = true
+    this.application
+      .getControllerForElementAndIdentifier(this.buttonTarget, "tab")
+      ?.switch()
+    this.highlightTime(this.startValue, { block: "center" })
   }
 
   // event called when switch-transcript event is fired.
@@ -152,6 +176,17 @@ export default class extends Controller {
   }
 
   highlightCue(evt) {
+    const scroll = this.autoscrollTarget.checked && {
+      behavior: "smooth",
+      block: "nearest",
+      inline: "nearest",
+    }
+    this.highlightTime(evt.detail, scroll)
+  }
+
+  // Highlight the cue being spoken at the given time, and scroll the transcript to it when given
+  // scrollIntoView options.
+  highlightTime(time, scroll) {
     const transcript = this.renderedTranscript
 
     // For transcript cue highlighting to take effect, the companion window should be showing
@@ -159,14 +194,11 @@ export default class extends Controller {
     if (!transcript || transcript.cues.length === 0) return
 
     // minStartTime and lastCueEndTime represent the starting and end point of all cues
-    if (
-      evt.detail >= transcript.minStartTime &&
-      evt.detail <= transcript.lastCueEndTime
-    ) {
+    if (time >= transcript.minStartTime && time <= transcript.lastCueEndTime) {
       // Retrieve the last cue start time less than or equal to the current video time
       const startTime = Math.max.apply(
         Math,
-        transcript.cueStartTimes.filter(x => x <= evt.detail),
+        transcript.cueStartTimes.filter(x => x <= time),
       )
       // Find the cue element in the transcript that corresponds to this start time
       const cueElement = this.outletTarget.querySelector(
@@ -179,16 +211,11 @@ export default class extends Controller {
         cueElement.classList.add("highlight")
 
         // Scroll the transcript window to the cue for this video
-        // These options have the element scroll to the nearest visible container position without scrolling
-        // the page itself further up or down
-        if (this.autoscrollTarget.checked)
-          cueElement.scrollIntoView({
-            behavior: "smooth",
-            block: "nearest",
-            inline: "nearest",
-          })
+        // The autoscroll options have the element scroll to the nearest visible container position
+        // without scrolling the page itself further up or down
+        if (scroll) cueElement.scrollIntoView(scroll)
       }
-    } else if (evt.detail > transcript.lastCueEndTime) {
+    } else if (time > transcript.lastCueEndTime) {
       //After we reach the end time of the last transcript, remove all the highlighting
       this.removeAllCueHighlights()
     }

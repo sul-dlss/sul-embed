@@ -32,6 +32,22 @@ module Embed
         displayable_resources[selected_index]&.primary_file_url
       end
 
+      # @return [Float] the time in seconds the opening resource should be cued to
+      # @return [nil] when the start parameter is not a valid number
+      def start_time
+        requested = Float(embed_request.start, exception: false)
+        requested if requested&.finite? && !requested.negative?
+      end
+
+      # @return [String] the language of the requested caption file
+      # @return [nil] if none requested, doesn't exist, or it's not for this resource
+      def caption_language
+        return if embed_request.caption_filename.blank?
+
+        captions = displayable_resources[selected_index]&.caption_files || []
+        captions.find { |file| file.filename == embed_request.caption_filename }&.language_code
+      end
+
       private
 
       def requested_index

@@ -4,11 +4,13 @@ require 'rails_helper'
 
 RSpec.describe Media::PlayerComponent, type: :component do
   subject(:render) do
-    render_inline(described_class.new(resource:, druid:, slot:))
+    render_inline(described_class.new(resource:, druid:, slot:, start_time:, caption_language:))
   end
 
   let(:slot) { build(:slot, file: resource.primary_file, type: resource.type) }
   let(:druid) { 'bc123df4567' }
+  let(:start_time) { nil }
+  let(:caption_language) { nil }
 
   before do
     render
@@ -19,6 +21,19 @@ RSpec.describe Media::PlayerComponent, type: :component do
 
     it 'uses the Video.js v10 custom elements' do
       expect(page).to have_css('video-player video-skin hlsjs-video', visible: :all)
+    end
+
+    it 'does not cue the player to a start time' do
+      expect(page).to have_no_css('[data-media-player-start-value]', visible: :all)
+    end
+
+    context 'with a start time' do
+      let(:start_time) { 90.0 }
+
+      it 'cues the player to it' do
+        expect(page).to have_css('[data-controller="media-player"][data-media-player-start-value="90.0"]',
+                                 visible: :all)
+      end
     end
   end
 
@@ -124,6 +139,38 @@ RSpec.describe Media::PlayerComponent, type: :component do
 
       it 'has a track element with code and label for English' do
         expect(page).to have_css('track[srclang="en"][label="English"]')
+      end
+    end
+  end
+
+  describe 'the captions shown when the media loads' do
+    let(:resource) do
+      build(:resource, :video, files: [
+              build(:media_file, :video, :world_downloadable),
+              build(:media_file, :caption, :world_downloadable, language: 'de', filename: 'abc_123_ger_cap.vtt'),
+              build(:media_file, :caption, :world_downloadable, language: 'en', filename: 'abc_123_eng_cap.vtt')
+            ])
+    end
+
+    it 'are the first ones when no language was requested' do
+      expect(page).to have_css('track[default]', count: 1, visible: :all)
+      expect(page).to have_css('track[default][srclang="de"]', visible: :all)
+    end
+
+    context 'when a language was requested' do
+      let(:caption_language) { 'en' }
+
+      it 'are the ones in that language' do
+        expect(page).to have_css('track[default]', count: 1, visible: :all)
+        expect(page).to have_css('track[default][srclang="en"]', visible: :all)
+      end
+    end
+
+    context 'when the requested language has no captions' do
+      let(:caption_language) { 'fr' }
+
+      it 'are the first ones' do
+        expect(page).to have_css('track[default][srclang="de"]', visible: :all)
       end
     end
   end

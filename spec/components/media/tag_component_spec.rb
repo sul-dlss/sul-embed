@@ -6,13 +6,15 @@ RSpec.describe Media::TagComponent, type: :component do
   subject(:render) do
     render_inline(
       described_class.new(
-        resource:, resource_iteration:, druid:
+        resource:, resource_iteration:, druid:, selected_index:, opening_player_options:
       )
     )
   end
 
   let(:resource_iteration) { instance_double(ActionView::PartialIteration, index: 0, size: 1) }
   let(:druid) { 'bc123df4567' }
+  let(:selected_index) { 0 }
+  let(:opening_player_options) { {} }
 
   before do
     render
@@ -27,6 +29,24 @@ RSpec.describe Media::TagComponent, type: :component do
 
     it 'renders the media player' do
       expect(page).to have_css('[data-controller="media-player"] hlsjs-video', visible: :all)
+    end
+  end
+
+  context 'with options for the opening player' do
+    let(:resource) { build(:resource, :video) }
+    let(:opening_player_options) { { start_time: 90.0 } }
+
+    it 'applies them when it is the resource the viewer opens on' do
+      expect(page).to have_css('[data-media-player-start-value="90.0"]', visible: :all)
+    end
+
+    context 'when the viewer opens on another resource' do
+      let(:selected_index) { 1 }
+
+      it 'does not apply them' do
+        expect(page).to have_css('[data-controller="media-player"]', visible: :all)
+        expect(page).to have_no_css('[data-media-player-start-value]', visible: :all)
+      end
     end
   end
 
