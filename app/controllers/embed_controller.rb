@@ -60,7 +60,7 @@ class EmbedController < ApplicationController
   PERMITTED_PARAMS = %i[
     url maxwidth maxheight format iiif_initial_viewer_config
     hide_title hide_embed hide_download hide_search min_files_to_search
-    filename page
+    filename page start caption_filename
     canvas_id canvas_index search suggested_search
     enable_comparison
   ].freeze

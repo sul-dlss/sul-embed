@@ -186,12 +186,61 @@ RSpec.describe 'Media viewer', :js do
       end
     end
 
+    context 'with a start time' do
+      let(:query) { { filename: 'program_notes.pdf', start: '90' } }
+
+      it 'applies it to the requested file only' do
+        expect(page).to have_css('#sul-embed-object[data-transcript-start-value="90.0"]', visible: :all)
+        expect(page).to have_no_css('[data-media-player-start-value]', visible: :all)
+      end
+    end
+
     context 'when the filename is not on the object' do
       let(:query) { { filename: 'nope.pdf' } }
 
       it 'falls back to the first resource' do
         expect(page).to have_css('[data-media-wrapper-index-value="0"]', visible: :visible)
         expect(page).to have_css('div .sul-embed-pdf', visible: :hidden)
+      end
+    end
+  end
+
+  context 'when a start time is requested' do
+    let(:purl) do
+      build(:purl, :video,
+            contents: [
+              build(:resource, :video),
+              build(:resource, :video, files: [
+                      build(:media_file, :video, :world_downloadable, filename: 'second.mp4'),
+                      build(:media_file, :caption, :world_downloadable, language: 'de', filename: 'second_ger_cap.vtt'),
+                      build(:media_file, :caption, :world_downloadable, language: 'en', filename: 'second_eng_cap.vtt')
+                    ])
+            ])
+    end
+    let(:query) { { filename: 'second.mp4', start: '90' } }
+
+    it 'cues the requested file to that time' do
+      expect(page).to have_css('[data-media-wrapper-index-value="1"] [data-media-player-start-value="90.0"]',
+                               visible: :all)
+      expect(page).to have_css('[data-media-player-start-value]', count: 1, visible: :all)
+      expect(page).to have_css('#sul-embed-object[data-transcript-start-value="90.0"]', visible: :all)
+    end
+
+    context 'with a caption file' do
+      let(:query) { { filename: 'second.mp4', start: '90', caption_filename: 'second_eng_cap.vtt' } }
+
+      it 'opens the transcript and captions in its language' do
+        expect(page).to have_css('#sul-embed-object[data-transcript-language-value="en"]', visible: :all)
+        expect(page).to have_css('[data-media-wrapper-index-value="1"] track[default][srclang="en"]', visible: :all)
+      end
+    end
+
+    context 'when the start time is not valid' do
+      let(:query) { { filename: 'second.mp4', start: 'soon' } }
+
+      it 'ignores it' do
+        expect(page).to have_no_css('[data-media-player-start-value]', visible: :all)
+        expect(page).to have_no_css('[data-transcript-start-value]', visible: :all)
       end
     end
   end

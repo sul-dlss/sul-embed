@@ -76,6 +76,16 @@ module Embed
       params[:page]
     end
 
+    # @return [String, nil] the time, in seconds, the viewer should cue its media to
+    def start
+      params[:start]
+    end
+
+    # @return [String, nil] the name of the caption file for the selected language
+    def caption_filename
+      params[:caption_filename]
+    end
+
     def object_druid
       url_path_segments[0]
     end
@@ -97,7 +107,7 @@ module Embed
       p = params.slice(
         :hide_title, :hide_embed, :hide_search, :hide_download,
         :min_files_to_search,
-        :filename, :page,
+        :filename, :page, :start, :caption_filename,
         :canvas_id, :canvas_index,
         :search, :suggested_search,
         :enable_comparison,

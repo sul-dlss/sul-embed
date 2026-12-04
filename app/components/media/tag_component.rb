@@ -12,13 +12,16 @@ module Media
     # @param [String] druid the object identifier
     # @param [Integer] selected_index the offset of the resource the viewer opens on
     # @param [Integer, nil] page the one-based page a PDF should open to
-    def initialize(resource:, resource_iteration:, druid:, selected_index: 0, page: nil)
+    # @param [Hash] opening_player_options how to set up the player when this is the resource the viewer
+    #   opens on (see Media::PlayerComponent)
+    def initialize(resource:, resource_iteration:, druid:, selected_index: 0, page: nil, opening_player_options: {})
       @resource = resource
       @file = resource.primary_file
       @resource_iteration = resource_iteration
       @druid = druid
       @selected_index = selected_index
       @page = page
+      @opening_player_options = opening_player_options
     end
 
     attr_reader :file, :druid, :page
@@ -39,8 +42,10 @@ module Media
       render PreviewImageComponent.new(druid:, slot: slot(own_thumbnail_url))
     end
 
+    # Only the resource the viewer opens on gets the requested start time and caption language
     def player
-      PlayerComponent.new(resource: @resource, druid:, slot: slot(thumbnail_url))
+      PlayerComponent.new(resource: @resource, druid:, slot: slot(thumbnail_url),
+                          **(selected? ? @opening_player_options : {}))
     end
 
     def audio_or_video?

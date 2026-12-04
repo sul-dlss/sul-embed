@@ -99,6 +99,14 @@ RSpec.describe Embed::Request do
     it 'does not include arbitrary params sent in' do
       expect(url_params).not_to have_key(:arbitrary_param)
     end
+
+    it 'includes the start time, so it reaches the iframe' do
+      expect(described_class.new(url: purl, start: '90').as_url_params[:start]).to eq '90'
+    end
+
+    it 'includes the caption file, so it reaches the iframe' do
+      expect(described_class.new(url: purl, caption_filename: 'a.vtt').as_url_params[:caption_filename]).to eq 'a.vtt'
+    end
   end
 
   describe 'filename' do
@@ -118,6 +126,26 @@ RSpec.describe Embed::Request do
 
     it 'is nil when not provided' do
       expect(described_class.new(url: purl).page).to be_nil
+    end
+  end
+
+  describe 'start' do
+    it 'passes through the start param' do
+      expect(described_class.new(url: purl, start: '90').start).to eq '90'
+    end
+
+    it 'is nil when not provided' do
+      expect(described_class.new(url: purl).start).to be_nil
+    end
+  end
+
+  describe 'caption_filename' do
+    it 'passes through the caption_filename param' do
+      expect(described_class.new(url: purl, caption_filename: 'a.vtt').caption_filename).to eq 'a.vtt'
+    end
+
+    it 'is nil when not provided' do
+      expect(described_class.new(url: purl).caption_filename).to be_nil
     end
   end
 

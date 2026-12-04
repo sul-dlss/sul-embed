@@ -8,30 +8,23 @@ module Media
     # @param [Purl::Resource] resource the audio or video resource, which supplies its thumbnail and captions
     # @param [String] druid the object identifier
     # @param [Media::Slot] slot the resource this component draws
-    def initialize(resource:, druid:, slot:)
+    # @param [Float, nil] start_time the time, in seconds, to cue the media to once it loads
+    # @param [String, nil] caption_language the language of the captions to show when the media loads
+    def initialize(resource:, druid:, slot:, start_time: nil, caption_language: nil)
       @resource = resource
       @druid = druid
       @slot = slot
+      @start_time = start_time
+      @caption_language = caption_language
     end
 
     attr_reader :druid, :slot
 
     delegate :file, :type, :index, to: :slot
 
-    def call # rubocop:disable Metrics/MethodLength
+    def call
       render WrapperComponent.new(slot:) do
-        tag.div(
-          style: 'height: 100%',
-          data: {
-            index:,
-            controller: 'media-player',
-            media_player_uri_value: file.file_url,
-            action: 'iiif-manifest-received@window->file-auth#parseFiles ' \
-                    'media-seek@window->media-player#seek ' \
-                    'fullscreenchange@window->media-player#fullscreenChange ' \
-                    'auth-success@window->media-player#initializePlayer'
-          }
-        ) do
+        tag.div(style: 'height: 100%', data: player_data) do
           tag.video_player do
             tag.video_skin do
               media_tag
@@ -39,6 +32,19 @@ module Media
           end
         end
       end
+    end
+
+    def player_data
+      {
+        index:,
+        controller: 'media-player',
+        media_player_uri_value: file.file_url,
+        media_player_start_value: @start_time,
+        action: 'iiif-manifest-received@window->file-auth#parseFiles ' \
+                'media-seek@window->media-player#seek ' \
+                'fullscreenchange@window->media-player#fullscreenChange ' \
+                'auth-success@window->media-player#initializePlayer'
+      }.compact
     end
 
     def restricted?
@@ -90,12 +96,17 @@ module Media
       # We also want the different language options to be listed alphabetically.
       # For Safari, we must ensure a track is selected by default to allow the track cues to be available.
       safe_join(
-        caption_files.map.with_index do |caption_file, i|
+        caption_files.map do |caption_file|
           tag.track(src: caption_file.file_url, kind: 'captions',
                     srclang: caption_file.language_code, label: caption_file.media_caption_label,
-                    default: (i.zero? && !caption_file.sdr_generated? ? '' : nil))
+                    default: (caption_file == default_caption && !caption_file.sdr_generated? ? '' : nil))
         end
       )
+    end
+
+    # The captions shown when the media loads: those in the requested language, otherwise the first.
+    def default_caption
+      @default_caption ||= caption_files.find { it.language_code == @caption_language } || caption_files.first
     end
 
     # The transcript panel fetches and parses the caption files itself instead of reading the
