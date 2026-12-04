@@ -208,27 +208,27 @@ RSpec.describe Embed::Purl do
     let(:purl) { described_class.new(druid: '12345') }
 
     it 'returns the manifest body' do
-      stub_request(:get, 'https://purl.stanford.edu/12345/iiif/manifest')
+      stub_request(:get, 'https://purl.stanford.edu/12345/iiif3/manifest')
         .to_return(status: 200, body: '{}')
 
       expect(fetch).to eq '{}'
     end
 
     it 'raises an error when the response is unsuccessful' do
-      stub_request(:get, 'https://purl.stanford.edu/12345/iiif/manifest').to_return(status: 404)
+      stub_request(:get, 'https://purl.stanford.edu/12345/iiif3/manifest').to_return(status: 404)
 
       expect { fetch }.to raise_error(
         Embed::Purl::ResourceNotAvailable,
-        'Resource unavailable https://purl.stanford.edu/12345/iiif/manifest (status: 404)'
+        'Resource unavailable https://purl.stanford.edu/12345/iiif3/manifest (status: 404)'
       )
     end
 
     it 'raises an error when the request times out' do
-      stub_request(:get, 'https://purl.stanford.edu/12345/iiif/manifest').to_timeout
+      stub_request(:get, 'https://purl.stanford.edu/12345/iiif3/manifest').to_timeout
 
       expect { fetch }.to raise_error(
         Embed::Purl::ResourceNotAvailable,
-        'Resource unavailable https://purl.stanford.edu/12345/iiif/manifest (connection error)'
+        'Resource unavailable https://purl.stanford.edu/12345/iiif3/manifest (connection error)'
       )
     end
   end
