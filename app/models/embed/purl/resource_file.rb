@@ -15,7 +15,6 @@ module Embed
         end
       end
 
-      # @return [CocinaDisplay::Structural::FileAccess]
       attr_accessor :druid, :label, :filename, :mimetype, :size, :role, :access
 
       alias title filename
