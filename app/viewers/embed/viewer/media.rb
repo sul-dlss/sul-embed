@@ -39,13 +39,18 @@ module Embed
         requested if requested&.finite? && !requested.negative?
       end
 
-      # @return [String] the language of the requested caption file
+      # @return [Embed::Purl::MediaFile] the requested caption file
       # @return [nil] if none requested, doesn't exist, or it's not for this resource
-      def caption_language
+      def requested_caption
         return if embed_request.caption_filename.blank?
 
         captions = displayable_resources[selected_index]&.caption_files || []
-        captions.find { |file| file.filename == embed_request.caption_filename }&.language_code
+        captions.find { |file| file.filename == embed_request.caption_filename }
+      end
+
+      # @return [String, nil] the language of the requested caption file
+      def caption_language
+        requested_caption&.language_code
       end
 
       private

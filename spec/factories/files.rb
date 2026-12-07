@@ -104,6 +104,10 @@ FactoryBot.define do
       role { 'caption' }
     end
 
+    trait :corrected_for_accessibility do
+      corrected_for_accessibility { true }
+    end
+
     trait :media_transcript do
       mimetype { 'text/txt' }
       filename { 'abc_123_cap.txt' }

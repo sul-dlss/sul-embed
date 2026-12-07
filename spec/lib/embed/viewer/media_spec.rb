@@ -152,6 +152,7 @@ RSpec.describe Embed::Viewer::Media do
 
       it 'is the language of that file' do
         expect(media_viewer.caption_language).to eq 'en'
+        expect(media_viewer.requested_caption.filename).to eq 'abc_123_cap.vtt'
       end
     end
 
