@@ -101,7 +101,7 @@ RSpec.describe Embed::Request do
     end
 
     it 'includes the start time, so it reaches the iframe' do
-      expect(described_class.new(url: purl, start: '90').as_url_params[:start]).to eq '90'
+      expect(described_class.new(url: purl, t: '90').as_url_params[:t]).to eq '90'
     end
 
     it 'includes the caption file, so it reaches the iframe' do
@@ -129,13 +129,13 @@ RSpec.describe Embed::Request do
     end
   end
 
-  describe 'start' do
-    it 'passes through the start param' do
-      expect(described_class.new(url: purl, start: '90').start).to eq '90'
+  describe 't' do
+    it 'passes through the t param' do
+      expect(described_class.new(url: purl, t: '90').t).to eq '90'
     end
 
     it 'is nil when not provided' do
-      expect(described_class.new(url: purl).start).to be_nil
+      expect(described_class.new(url: purl).t).to be_nil
     end
   end
 

@@ -120,7 +120,7 @@
     <label for="hide-download">Hide download?</label> <input type="checkbox" id="hide-download" class="hide-download" />
     <label for="canvas-index">Canvas index</label> <input type="number" id="canvas-index" class="canvas-index" />
     <label for="filename">Filename</label> <input type="text" id="filename" class="filename" />
-    <label for="start">Start (seconds)</label> <input type="number" id="start" class="start" min="0" step="any" />
+    <label for="t">Start time (seconds)</label> <input type="number" id="t" class="t" min="0" step="any" />
     <label for="caption-filename">Caption filename</label> <input type="text" id="caption-filename" class="caption-filename" />
     <br>
     <input type="button" class="btn-render" value="Embed">
@@ -187,7 +187,7 @@
       const maxHeight = parseInt(document.querySelector('.max-height').value, 10);
       const canvasIndex = parseInt(document.querySelector('.canvas-index').value, 10);
       const filename = document.querySelector('.filename').value.trim();
-      const start = document.querySelector('.start').value;
+      const t = document.querySelector('.t').value;
       const captionFilename = document.querySelector('.caption-filename').value.trim();
 
       format = document.getElementById('select-format').value;
@@ -206,7 +206,7 @@
         if (!isNaN(maxHeight)) url += "&maxheight=" + maxHeight;
         if (!isNaN(canvasIndex)) url += "&canvas_index=" + canvasIndex;
         if (filename) url += "&filename=" + encodeURIComponent(filename);
-        if (start) url += "&start=" + encodeURIComponent(start);
+        if (t) url += "&t=" + encodeURIComponent(t);
         if (captionFilename) url += "&caption_filename=" + encodeURIComponent(captionFilename);
 
       } else {

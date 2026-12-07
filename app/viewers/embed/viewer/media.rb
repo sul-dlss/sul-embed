@@ -33,9 +33,9 @@ module Embed
       end
 
       # @return [Float] the time in seconds the opening resource should be cued to
-      # @return [nil] when the start parameter is not a valid number
+      # @return [nil] when the t parameter is not a valid number
       def start_time
-        requested = Float(embed_request.start, exception: false)
+        requested = Float(embed_request.t, exception: false)
         requested if requested&.finite? && !requested.negative?
       end
 

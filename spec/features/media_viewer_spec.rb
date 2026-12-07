@@ -187,7 +187,7 @@ RSpec.describe 'Media viewer', :js do
     end
 
     context 'with a start time' do
-      let(:query) { { filename: 'program_notes.pdf', start: '90' } }
+      let(:query) { { filename: 'program_notes.pdf', t: '90' } }
 
       it 'applies it to the requested file only' do
         expect(page).to have_css('#sul-embed-object[data-transcript-start-value="90.0"]', visible: :all)
@@ -217,7 +217,7 @@ RSpec.describe 'Media viewer', :js do
                     ])
             ])
     end
-    let(:query) { { filename: 'second.mp4', start: '90' } }
+    let(:query) { { filename: 'second.mp4', t: '90' } }
 
     it 'cues the requested file to that time' do
       expect(page).to have_css('[data-media-wrapper-index-value="1"] [data-media-player-start-value="90.0"]',
@@ -227,7 +227,7 @@ RSpec.describe 'Media viewer', :js do
     end
 
     context 'with a caption file' do
-      let(:query) { { filename: 'second.mp4', start: '90', caption_filename: 'second_eng_cap.vtt' } }
+      let(:query) { { filename: 'second.mp4', t: '90', caption_filename: 'second_eng_cap.vtt' } }
 
       it 'opens the transcript and captions in its language' do
         expect(page).to have_css('#sul-embed-object[data-transcript-language-value="en"]', visible: :all)
@@ -236,7 +236,7 @@ RSpec.describe 'Media viewer', :js do
     end
 
     context 'when the start time is not valid' do
-      let(:query) { { filename: 'second.mp4', start: 'soon' } }
+      let(:query) { { filename: 'second.mp4', t: 'soon' } }
 
       it 'ignores it' do
         expect(page).to have_no_css('[data-media-player-start-value]', visible: :all)

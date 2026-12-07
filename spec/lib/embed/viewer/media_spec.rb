@@ -5,10 +5,10 @@ require 'rails_helper'
 RSpec.describe Embed::Viewer::Media do
   subject(:media_viewer) { described_class.new(request) }
 
-  let(:request) { Embed::Request.new({ url: 'http://purl.stanford.edu/bc123df4567', filename:, page:, start:, caption_filename: }.compact) }
+  let(:request) { Embed::Request.new({ url: 'http://purl.stanford.edu/bc123df4567', filename:, page:, t:, caption_filename: }.compact) }
   let(:filename) { nil }
   let(:page) { nil }
-  let(:start) { nil }
+  let(:t) { nil }
   let(:caption_filename) { nil }
   let(:purl) do
     build(:purl, :video, contents: [
@@ -123,7 +123,7 @@ RSpec.describe Embed::Viewer::Media do
       '0' => 0.0
     }.each do |requested, expected|
       context "when #{requested} was requested" do
-        let(:start) { requested }
+        let(:t) { requested }
 
         it "is #{expected} seconds" do
           expect(media_viewer.start_time).to eq expected
@@ -133,7 +133,7 @@ RSpec.describe Embed::Viewer::Media do
 
     ['-1', 'abc', '', 'Infinity', 'NaN'].each do |requested|
       context "when #{requested.inspect} was requested" do
-        let(:start) { requested }
+        let(:t) { requested }
 
         it 'is nil' do
           expect(media_viewer.start_time).to be_nil
