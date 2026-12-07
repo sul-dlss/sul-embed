@@ -70,7 +70,7 @@ export default class extends Controller {
     this.openDrawer()
     this.application
       .getControllerForElementAndIdentifier(this.buttonTarget, "tab")
-      ?.switch()
+      .switch()
     const cueElement = this.highlightTime(this.startValue)
     if (cueElement) this.centerInTranscript(cueElement)
   }
@@ -80,8 +80,6 @@ export default class extends Controller {
   // ancestor: the page around the embed, and the sidebar sideways while it's still sliding open.
   centerInTranscript(cueElement) {
     const container = this.outletTarget.closest(".left-drawer-content")
-    if (!container) return
-
     const cueTop =
       cueElement.getBoundingClientRect().top -
       container.getBoundingClientRect().top
@@ -97,7 +95,7 @@ export default class extends Controller {
         this.element,
         "companion-window",
       )
-    if (companionWindow && !companionWindow.isSmallViewportWidth())
+    if (!companionWindow.isSmallViewportWidth())
       companionWindow.openLeftDrawer()
   }
 

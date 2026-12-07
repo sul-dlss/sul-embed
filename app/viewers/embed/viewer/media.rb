@@ -44,7 +44,7 @@ module Embed
       def requested_caption
         return if embed_request.caption_filename.blank?
 
-        captions = displayable_resources[selected_index]&.caption_files || []
+        captions = displayable_resources[selected_index].caption_files
         captions.find { |file| file.filename == embed_request.caption_filename }
       end
 
