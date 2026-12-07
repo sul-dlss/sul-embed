@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/sul-dlss/cocina_display.git
-  revision: 6dd895c377a51011fad97040a13c39db72ef49c0
+  revision: 5c2b80b08b0018de2f78d2ae8ce34d4a6d765267
   branch: file-access
   specs:
     cocina_display (2.15.0)

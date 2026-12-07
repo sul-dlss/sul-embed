@@ -67,7 +67,7 @@ module Embed
     def restricted_location
       return unless location_restriction
 
-      I18n.t(cocina_record.location_rights, scope: 'cocina_display.location', default: Settings.locations.fallback)
+      cocina_record.location_label || Settings.locations.fallback
     end
 
     def controlled_digital_lending
