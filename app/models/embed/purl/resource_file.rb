@@ -15,7 +15,8 @@ module Embed
         end
       end
 
-      attr_accessor :druid, :label, :filename, :mimetype, :size, :role, :download, :view
+      # @return [CocinaDisplay::Structural::FileAccess]
+      attr_accessor :druid, :label, :filename, :mimetype, :size, :role, :access
 
       alias title filename
 
@@ -50,37 +51,34 @@ module Embed
         label.presence || filename
       end
 
+      # Can a Stanford user download this file? Thumbnails are never offered for download.
       def downloadable?
-        (world_downloadable? || stanford_only_downloadable?) &&
+        access.downloadable_by?(CocinaDisplay::Viewer.stanford) &&
           NON_DOWNLOADABLE_ROLES.exclude?(role)
       end
 
       def stanford_only?
-        view == 'stanford'
+        access.view_requirement == :stanford_login
       end
 
       def world_viewable?
-        view == 'world'
+        access.view_requirement == :none
       end
 
       def no_download?
-        download == 'none'
+        access.download_requirement == :unavailable
       end
 
       def location_restricted?
-        download == 'location-based'
+        access.download_requirement == :location
       end
 
       def view_location_restricted?
-        view == 'location-based'
+        access.view_requirement == :location
       end
 
       def world_downloadable?
-        download == 'world'
-      end
-
-      def stanford_only_downloadable?
-        download == 'stanford'
+        access.download_requirement == :none
       end
 
       def hierarchical_title

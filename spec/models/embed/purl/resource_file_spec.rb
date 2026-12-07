@@ -155,7 +155,7 @@ RSpec.describe Embed::Purl::ResourceFile do
       end
 
       context 'when not world downloadable' do
-        let(:resource_file) { build(:resource_file, :document) }
+        let(:resource_file) { build(:resource_file, :document, :stanford_only) }
 
         it { is_expected.not_to be_world_downloadable }
       end

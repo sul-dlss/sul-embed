@@ -2,6 +2,12 @@
 
 FactoryBot.define do
   factory :resource_file, class: 'Embed::Purl::ResourceFile' do
+    transient do
+      view { 'world' }
+      download { 'world' }
+      location { nil }
+    end
+    access { CocinaDisplay::Structural::FileAccess.new('view' => view, 'download' => download, 'location' => location) }
     druid { 'bc123df4567' }
     filename { 'data.zip' }
     size { 0 }
@@ -56,6 +62,12 @@ FactoryBot.define do
   end
 
   factory :media_file, class: 'Embed::Purl::MediaFile' do
+    transient do
+      view { 'world' }
+      download { 'world' }
+      location { nil }
+    end
+    access { CocinaDisplay::Structural::FileAccess.new('view' => view, 'download' => download, 'location' => location) }
     druid { 'bc123df4567' }
     filename { 'data.zip' }
     size { 0 }

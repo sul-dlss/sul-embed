@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Embed
-  class PurlJsonLoader # rubocop:disable Metrics/ClassLength
+  class PurlJsonLoader
     LEGACY_TYPE_MAP = {
       'object' => 'file'
     }.freeze
@@ -49,11 +49,12 @@ module Embed
 
     private
 
-    delegate :containing_collections, :copyright, :display_title, :download_rights, :license_description,
-             :use_and_reproduction, :view_rights, :virtual_object?, to: :cocina_record, private: true
+    delegate :containing_collections, :copyright, :display_title, :download_rights, :embargo_release_date,
+             :license_description, :use_and_reproduction, :view_rights, :virtual_object?, to: :cocina_record,
+                                                                                          private: true
 
     def embargoed # rubocop:disable Naming/PredicateMethod
-      cocina_record.path('$.access.embargo').any?
+      cocina_record.embargoed?
     end
 
     def location_restriction
@@ -66,8 +67,7 @@ module Embed
     def restricted_location
       return unless location_restriction
 
-      locations = Settings.locations
-      locations[cocina_record.location_rights] || locations[:fallback]
+      I18n.t(cocina_record.location_rights, scope: 'cocina_display.location', default: Settings.locations.fallback)
     end
 
     def controlled_digital_lending
@@ -101,10 +101,6 @@ module Embed
       else
         'fill'
       end
-    end
-
-    def embargo_release_date
-      cocina_record.path('$.access.embargo.releaseDate').first&.sub(/T.*/, '') # Trim the time off the end.
     end
 
     def contents
