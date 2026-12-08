@@ -5,9 +5,11 @@ require 'rails_helper'
 RSpec.describe Embed::Viewer::Media do
   subject(:media_viewer) { described_class.new(request) }
 
-  let(:request) { Embed::Request.new({ url: 'http://purl.stanford.edu/bc123df4567', filename:, page: }.compact) }
+  let(:request) { Embed::Request.new({ url: 'http://purl.stanford.edu/bc123df4567', filename:, page:, t:, caption_filename: }.compact) }
   let(:filename) { nil }
   let(:page) { nil }
+  let(:t) { nil }
+  let(:caption_filename) { nil }
   let(:purl) do
     build(:purl, :video, contents: [
             build(:resource, :video),
@@ -106,6 +108,68 @@ RSpec.describe Embed::Viewer::Media do
 
       it 'is nil' do
         expect(media_viewer.page).to be_nil
+      end
+    end
+  end
+
+  describe '#start_time' do
+    it 'is nil when no start time was requested' do
+      expect(media_viewer.start_time).to be_nil
+    end
+
+    {
+      '90' => 90.0,
+      '12.5' => 12.5,
+      '0' => 0.0
+    }.each do |requested, expected|
+      context "when #{requested} was requested" do
+        let(:t) { requested }
+
+        it "is #{expected} seconds" do
+          expect(media_viewer.start_time).to eq expected
+        end
+      end
+    end
+
+    ['-1', 'abc', '', 'Infinity', 'NaN'].each do |requested|
+      context "when #{requested.inspect} was requested" do
+        let(:t) { requested }
+
+        it 'is nil' do
+          expect(media_viewer.start_time).to be_nil
+        end
+      end
+    end
+  end
+
+  describe '#caption_language' do
+    it 'is nil when no caption file was requested' do
+      expect(media_viewer.caption_language).to be_nil
+    end
+
+    context 'when a caption file of the opening resource was requested' do
+      let(:caption_filename) { 'abc_123_cap.vtt' }
+
+      it 'is the language of that file' do
+        expect(media_viewer.caption_language).to eq 'en'
+        expect(media_viewer.requested_caption.filename).to eq 'abc_123_cap.vtt'
+      end
+    end
+
+    context 'when the caption file is not on the object' do
+      let(:caption_filename) { 'nope.vtt' }
+
+      it 'is nil' do
+        expect(media_viewer.caption_language).to be_nil
+      end
+    end
+
+    context 'when the caption file belongs to a resource the viewer does not open on' do
+      let(:filename) { 'program_notes.pdf' }
+      let(:caption_filename) { 'abc_123_cap.vtt' }
+
+      it 'is nil' do
+        expect(media_viewer.caption_language).to be_nil
       end
     end
   end

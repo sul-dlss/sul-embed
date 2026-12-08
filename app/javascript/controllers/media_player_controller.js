@@ -5,6 +5,7 @@ import { shiftCaptionsWithControls } from "src/modules/nativeCaptionPosition"
 export default class extends Controller {
   static values = {
     uri: String,
+    start: Number,
   }
 
   connect() {
@@ -79,8 +80,27 @@ export default class extends Controller {
 
     // Preload the media so the transcript panel has access to its text tracks.
     this.player.preload = "auto"
+    this.cueToStart()
     this.player.src = src
     reloadTextTracks(this.player)
+  }
+
+  // Cue the media to the requested start time once it knows its duration. This only happens the
+  // first time the media loads: coming back to it from the content list starts it over as usual.
+  cueToStart() {
+    if (!this.hasStartValue || this.startCued) return
+
+    this.startCued = true
+    this.player.addEventListener(
+      "loadedmetadata",
+      () => {
+        const duration = this.player.duration
+        this.player.currentTime = Number.isFinite(duration)
+          ? Math.min(this.startValue, duration)
+          : this.startValue
+      },
+      { once: true, signal: this.listenerAbort.signal },
+    )
   }
 
   // Don't show the player fullscreen button when sul-embed is in fullscreen.

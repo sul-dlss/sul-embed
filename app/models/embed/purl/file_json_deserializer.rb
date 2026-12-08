@@ -30,6 +30,10 @@ module Embed
         @file.fetch('sdrGeneratedText', false)
       end
 
+      def corrected_for_accessibility
+        @file.fetch('correctedForAccessibility', false)
+      end
+
       def deserialize # rubocop:disable Metrics/MethodLength
         klass = case @resource_type
                 when 'audio', 'video'
@@ -52,6 +56,7 @@ module Embed
           result.language = @file['languageTag']
           # Note that `sdr_generated' is not a media specific field in SDR, but in sul-embed, we only use it for media.
           result.sdr_generated = sdr_generated
+          result.corrected_for_accessibility = corrected_for_accessibility
         end
 
         result

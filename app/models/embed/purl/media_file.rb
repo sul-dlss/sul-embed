@@ -4,8 +4,9 @@ module Embed
   class Purl
     # Any file on a media object, may be a mp4 or a caption file.
     class MediaFile < ResourceFile
-      attr_accessor :sdr_generated, :language
+      attr_accessor :sdr_generated, :corrected_for_accessibility, :language
       alias sdr_generated? sdr_generated
+      alias corrected_for_accessibility? corrected_for_accessibility
 
       def label_or_filename
         return text_representation_label if caption? || transcript?
