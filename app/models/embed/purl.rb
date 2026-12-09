@@ -6,11 +6,10 @@ module Embed
 
     attr_accessor :druid, :version_id, :type, :title, :use_and_reproduction, :copyright, :contents, :virtual_object,
                   :collections, :license, :bounding_box, :layer_type, :embargo_release_date, :archived_site_url,
-                  :external_url, :embargoed, :download, :view, :controlled_digital_lending, :etag, :last_modified,
+                  :external_url, :embargoed, :download, :view, :etag, :last_modified,
                   :location_restriction, :restricted_location
 
     alias embargoed? embargoed
-    alias controlled_digital_lending? controlled_digital_lending
     alias virtual_object? virtual_object
 
     # @param [String] druid a druid without a namespace (e.g. "sx925dc9385")

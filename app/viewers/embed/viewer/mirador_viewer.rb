@@ -39,10 +39,6 @@ module Embed
         purl_object.collections.intersect?(Settings.collections_to_show_attribution)
       end
 
-      def cdl?
-        purl_object.controlled_digital_lending?
-      end
-
       # We rewrite the provided canvas ids to:
       # - ensure it exists in the manifest (if they don't, mirador puts the user into a weird initial state)
       # - rewrite pre-cocina canvas ids to post-cocina canvas ids as appropriate
