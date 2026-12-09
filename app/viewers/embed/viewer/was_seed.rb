@@ -24,6 +24,8 @@ module Embed
       end
 
       def archived_timemap_url
+        return if archived_site_url.blank?
+
         if archived_site_url.include?('/*/') # Not a valid timemap url
           archived_site_url.sub('/*/', '/timemap/')
         else
