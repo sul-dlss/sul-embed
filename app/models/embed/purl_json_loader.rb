@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Embed
-  class PurlJsonLoader # rubocop:disable Metrics/ClassLength
+  class PurlJsonLoader
     LEGACY_TYPE_MAP = {
       'object' => 'file'
     }.freeze
@@ -11,7 +11,7 @@ module Embed
       @version_id = version_id
     end
 
-    def load # rubocop:disable Metrics/MethodLength,Metrics/AbcSize
+    def load # rubocop:disable Metrics/MethodLength
       {
         druid: @druid,
         version_id: @version_id,
@@ -31,8 +31,7 @@ module Embed
         location_restriction:,
         restricted_location:,
         download: download_rights,
-        view: view_rights,
-        controlled_digital_lending:
+        view: view_rights
       }
     end
 
@@ -68,10 +67,6 @@ module Embed
 
       locations = Settings.locations
       locations[cocina_record.location_rights] || locations[:fallback]
-    end
-
-    def controlled_digital_lending
-      cocina_record.path('$.access.controlledDigitalLending').first
     end
 
     def archived_site_url
