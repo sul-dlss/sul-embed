@@ -37,6 +37,22 @@ RSpec.describe Embed::Viewer::WasSeed do
 
       it { is_expected.to be_nil }
     end
+
+    context 'without an archived site url' do
+      let(:purl) { build(:purl, :was_seed, archived_site_url: nil) }
+
+      it { is_expected.to be_nil }
+    end
+  end
+
+  describe '#capture_list' do
+    context 'without an archived site url' do
+      let(:purl) { build(:purl, :was_seed, archived_site_url: nil) }
+
+      it 'is empty' do
+        expect(was_seed_viewer.capture_list).to eq []
+      end
+    end
   end
 
   describe '#shelved_thumb' do
