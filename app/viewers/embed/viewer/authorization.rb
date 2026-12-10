@@ -53,7 +53,7 @@ module Embed
       # Creates a pretty date for display
       # @return [String] date in dd-mon-year format
       def pretty_embargo_date
-        I18n.l(Date.parse(embargo_release_date), format: :sul) if embargo_release_date
+        I18n.l(embargo_release_date, format: :sul) if embargo_release_date
       end
     end
   end

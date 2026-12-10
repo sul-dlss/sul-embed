@@ -15,7 +15,7 @@ FactoryBot.define do
 
     trait :embargoed do
       embargoed { true }
-      embargo_release_date { '2053-12-21' }
+      embargo_release_date { Date.new(2053, 12, 21) }
     end
 
     trait :embargoed_stanford do
@@ -55,7 +55,7 @@ FactoryBot.define do
       layer_type { 'circle' }
       download { 'world' }
       view { 'world' }
-      contents { [build(:resource, :file, files: [build(:resource_file, :world_downloadable, :view_world, filename: 'data.zip'), build(:resource_file, :world_downloadable, :view_world, filename: 'data_EPSG_4326.zip')]), build(:resource, :image)] }
+      contents { [build(:resource, :file, files: [build(:resource_file, :world_downloadable, :view_world, filename: 'data.zip'), build(:resource_file, :world_downloadable, :view_world, filename: 'data_EPSG_4326.zip')]), build(:resource, :image, files: [build(:resource_file, :image, :no_download)])] }
     end
 
     trait :georeferenced_map do

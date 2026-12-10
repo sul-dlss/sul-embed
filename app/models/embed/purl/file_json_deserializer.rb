@@ -18,14 +18,6 @@ module Embed
         @filename ||= @file.fetch('filename')
       end
 
-      def download
-        @file.fetch('access').fetch('download')
-      end
-
-      def view
-        @file.fetch('access').fetch('view')
-      end
-
       def sdr_generated
         @file.fetch('sdrGeneratedText', false)
       end
@@ -48,8 +40,7 @@ module Embed
           size: @file.fetch('size'),
           role: @file['use'],
           filename:,
-          download:,
-          view:
+          access: CocinaDisplay::Structural::FileAccess.new(@file.fetch('access'))
         )
 
         if klass == MediaFile

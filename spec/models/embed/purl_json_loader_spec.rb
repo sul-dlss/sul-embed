@@ -57,13 +57,13 @@ RSpec.describe Embed::PurlJsonLoader do
       context 'with an embargoed purl with file type' do
         let(:json) { embargoed_file_purl_json }
 
-        it { is_expected.to include({ embargoed: true, embargo_release_date: '2053-12-21', download: 'stanford' }) }
+        it { is_expected.to include({ embargoed: true, embargo_release_date: Date.new(2053, 12, 21), download: 'stanford' }) }
       end
 
       context 'with a location based embargoed purl' do
         let(:json) { location_embargoed_file_purl_json }
 
-        it { is_expected.to include({ embargoed: true, restricted_location: 'Special Collections reading room', embargo_release_date: '2053-12-21', download: 'location-based' }) }
+        it { is_expected.to include({ embargoed: true, restricted_location: 'Special Collections reading room', embargo_release_date: Date.new(2053, 12, 21), download: 'location-based' }) }
       end
 
       context "with a location we don't know about" do

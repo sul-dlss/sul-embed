@@ -142,8 +142,8 @@ RSpec.describe Embed::Purl do
     context 'when some of the files are no-download' do
       let(:purl) do
         described_class.new(contents: [
-                              build(:resource, files: [build(:resource_file), build(:resource_file, :world_downloadable)]),
-                              build(:resource, files: [build(:resource_file), build(:resource_file)])
+                              build(:resource, files: [build(:resource_file, :no_download), build(:resource_file, :world_downloadable)]),
+                              build(:resource, files: [build(:resource_file, :no_download), build(:resource_file, :no_download)])
                             ])
       end
 
@@ -155,7 +155,7 @@ RSpec.describe Embed::Purl do
     context 'when some of the files are stanford only' do
       let(:purl) do
         described_class.new(contents: [
-                              build(:resource, files: [build(:resource_file), build(:resource_file, :stanford_only)]),
+                              build(:resource, files: [build(:resource_file, :no_download), build(:resource_file, :stanford_only)]),
                               build(:resource, files: [build(:resource_file, :stanford_only)])
                             ])
       end

@@ -1,6 +1,7 @@
-  <% if file.location_restricted? %>
+  <% case file.access.download_requirement %>
+  <% when :location %>
     <span class="sul-embed-location-restricted-text">(Restricted)</span>
-  <% elsif file.stanford_only_downloadable? %>
+  <% when :stanford_login %>
     <span class="sul-embed-stanford-only-text">
       <span class="sul-embed-text-hide visually-hidden">Stanford only</span>
     </span>

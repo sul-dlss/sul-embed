@@ -66,7 +66,7 @@ RSpec.describe Media::PlayerComponent, type: :component do
     context 'when a file level thumbnail is not present' do
       let(:resource) do
         build(:resource, :video,
-              files: [build(:media_file, :video)])
+              files: [build(:media_file, :video, :stanford_only)])
       end
 
       it 'shows the locked icon' do
