@@ -30,8 +30,8 @@ module Embed
         embargoed:,
         location_restriction:,
         restricted_location:,
-        download: download_rights,
-        view: view_rights
+        download:,
+        view:
       }
     end
 
@@ -48,16 +48,17 @@ module Embed
 
     private
 
-    delegate :containing_collections, :copyright, :display_title, :download_rights, :license_description,
-             :use_and_reproduction, :view_rights, :virtual_object?, to: :cocina_record, private: true
+    delegate :access, :containing_collections, :copyright, :display_title, :license_description,
+             :use_and_reproduction, :virtual_object?, to: :cocina_record, private: true
+    delegate :download, :view, to: :access, private: true
 
     def embargoed # rubocop:disable Naming/PredicateMethod
       cocina_record.path('$.access.embargo').any?
     end
 
     def location_restriction
-      return 'download' if cocina_record.location_only_downloadable?
-      return 'view' if cocina_record.location_only_viewable?
+      return 'download' if access.location_only_downloadable?
+      return 'view' if access.location_only_viewable?
 
       false
     end
@@ -66,7 +67,7 @@ module Embed
       return unless location_restriction
 
       locations = Settings.locations
-      locations[cocina_record.location_rights] || locations[:fallback]
+      locations[access.location] || locations[:fallback]
     end
 
     def archived_site_url

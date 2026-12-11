@@ -67,4 +67,4 @@ gem 'importmap-rails', '~> 2.0'
 
 gem 'stimulus-rails', '~> 1.3'
 
-gem 'cocina_display', '~> 2.4'
+gem 'cocina_display', '~> 3.0'
