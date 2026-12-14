@@ -106,6 +106,17 @@ RSpec.describe Embed::Viewer::DocumentViewer do
       end
     end
 
+    describe '#content_list_items' do
+      let(:filename) { 'issue-2.pdf' }
+
+      it 'lists the PDFs, marking the one the viewer opens on' do
+        expect(viewer.content_list_items.map { [it.file_uri, it.selected] }).to eq [
+          ['https://stacks.stanford.edu/file/bc123df4567/issue-1.pdf', false],
+          ['https://stacks.stanford.edu/file/bc123df4567/issue-2.pdf', true]
+        ]
+      end
+    end
+
     describe '#selected_file_url' do
       let(:filename) { 'issue-2.pdf' }
 

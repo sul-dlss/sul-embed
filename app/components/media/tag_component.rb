@@ -2,8 +2,6 @@
 
 module Media
   class TagComponent < ViewComponent::Base
-    include Embed::StacksImage
-
     with_collection_parameter :resource
     SUPPORTED_MEDIA_TYPES = %i[audio video].freeze
 
@@ -36,15 +34,14 @@ module Media
 
     def call
       return render player if audio_or_video?
-      return render PdfComponent.new(slot: slot(thumbnail_url), page:) if file.pdf?
+      return render PdfComponent.new(slot:, page:) if file.pdf?
 
-      # An image resource carries no separate thumbnail file; it is its own thumbnail
-      render PreviewImageComponent.new(druid:, slot: slot(own_thumbnail_url))
+      render PreviewImageComponent.new(druid:, slot:)
     end
 
     # Only the resource the viewer opens on gets the requested start time and caption language
     def player
-      PlayerComponent.new(resource: @resource, druid:, slot: slot(thumbnail_url),
+      PlayerComponent.new(resource: @resource, druid:, slot:,
                           **(selected? ? @opening_player_options : {}))
     end
 
@@ -52,19 +49,9 @@ module Media
       SUPPORTED_MEDIA_TYPES.include?(type.to_sym)
     end
 
-    # @param [String, nil] thumbnail the image the content list shows for this resource
-    def slot(thumbnail)
-      Slot.new(file:, type:, file_uri: primary_file_url, thumbnail:, selected: selected?,
+    def slot
+      Slot.new(file:, type:, file_uri: primary_file_url, selected: selected?,
                index: @resource_iteration.index, size: @resource_iteration.size)
-    end
-
-    # the 74,73 size accounts for the additional pixel size returned by the image server
-    def thumbnail_url
-      stacks_square_url(druid, @resource.thumbnail.title, size: '74,73') if @resource.thumbnail
-    end
-
-    def own_thumbnail_url
-      stacks_square_url(druid, file.title, size: '74,73')
     end
   end
 end

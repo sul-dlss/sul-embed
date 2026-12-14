@@ -23,10 +23,6 @@ RSpec.describe Media::TagComponent, type: :component do
   context 'with a location restricted video' do
     let(:resource) { build(:resource, :video, files: [build(:media_file, :video, :location_restricted)]) }
 
-    it 'includes the file label as a data attribute' do
-      expect(page).to have_css('[data-file-label="First Video"]')
-    end
-
     it 'renders the media player' do
       expect(page).to have_css('[data-controller="media-player"] hlsjs-video', visible: :all)
     end
@@ -59,38 +55,6 @@ RSpec.describe Media::TagComponent, type: :component do
     end
   end
 
-  context 'with thumbnails' do
-    context 'with an audio resource' do
-      let(:resource) { build(:resource, :audio) }
-
-      it 'includes the file level thumbnail data-attribute' do
-        object = page.find('[data-media-wrapper-index-value="0"]')
-        expect(object['data-thumbnail-url']).to match(%r{%2Faudio_1/square/74,73/})
-      end
-    end
-
-    context 'with a video resource' do
-      let(:resource) { build(:resource, :video) }
-
-      it 'includes the file level thumbnail data-attribute when present' do
-        object = page.find('[data-media-wrapper-index-value="0"]')
-        expect(object['data-thumbnail-url']).to match(%r{%2Fvideo_1/square/74,73/})
-      end
-    end
-
-    context 'with a resource that has a jpg, but no jp2' do
-      let(:resource) do
-        build(:resource, :video, files: [build(:media_file, :video), build(:media_file, :image, mimetype: 'image/jpeg')])
-      end
-
-      it 'does not use secondary files like jpgs as thumbnails' do
-        object = page.find('[data-media-wrapper-index-value="0"]')
-
-        expect(object['data-thumbnail-url']).to be_blank
-      end
-    end
-  end
-
   context 'with image files within media objects' do
     let(:resource) do
       build(:resource, :image, files: [build(:media_file, :image)])
@@ -107,18 +71,6 @@ RSpec.describe Media::TagComponent, type: :component do
     it 'renders the built in PDF viewer rather than OpenSeadragon' do
       expect(page).to have_css('div .sul-embed-pdf[data-controller="pdf"]')
       expect(page).to have_no_css('div .osd')
-    end
-
-    context 'when the resource also has a jp2 thumbnail' do
-      let(:resource) do
-        build(:resource, :media_pdf, files: [build(:media_file, :pdf, :world_downloadable),
-                                             build(:media_file, :image, filename: 'pdf_1.jp2')])
-      end
-
-      it 'uses the thumbnail in the content list' do
-        object = page.find('[data-media-wrapper-index-value="0"]')
-        expect(object['data-thumbnail-url']).to match(%r{%2Fpdf_1/square/74,73/})
-      end
     end
   end
 end

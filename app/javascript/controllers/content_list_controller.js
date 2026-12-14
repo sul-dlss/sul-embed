@@ -3,10 +3,13 @@ import Thumbnail from "src/modules/thumbnail"
 
 export default class extends Controller {
   static targets = ["listItem"]
+  static values = { items: Array }
 
-  // The viewer can open on an item far down a long list; we need to wait
-  // until it's onscreen and then scroll down to whatever item is active
   connect() {
+    this.drawItems()
+
+    // The viewer can open on an item far down a long list; we need to wait
+    // until it's onscreen and then scroll down to whatever item is active
     this.revealObserver = new ResizeObserver(() => this.revealActiveItem())
     this.revealObserver.observe(this.element)
   }
@@ -51,55 +54,26 @@ export default class extends Controller {
     }
   }
 
-  // This listens for a thumbnails-found event. Then it draws the media thumbnails in the contents panel
-  drawThumbnails(evt) {
-    const thumbnails = evt.detail.map((thumbnailData, index) =>
-      new Thumbnail(thumbnailData).build(index),
-    )
-    this.element.innerHTML = thumbnails.join("")
+  // Draws the list from the items the server provided (see Embed::ContentListItem)
+  drawItems() {
+    this.element.innerHTML = this.itemsValue
+      .map((item, index) => new Thumbnail(item).build(index))
+      .join("")
   }
 
-  // Show a different media file when the user selects it in the list
-  // Sends an event that tells the MediaWrapperController to display the selected media.
-  showMedia(evt) {
+  // Show a different file when the user selects it in the list.
+  // Sends an event that tells the viewer (e.g. MediaWrapperController, FileAuthController) to display it.
+  show(evt) {
     evt.preventDefault()
-    this.sendThubmnailClickedEvent(
-      evt.params.index,
-      evt.currentTarget.dataset.url,
+    const item = evt.currentTarget
+    window.dispatchEvent(
+      new CustomEvent("thumbnail-clicked", {
+        detail: { index: evt.params.index, fileUri: item.dataset.url },
+      }),
     )
 
-    this.listItemTargets.forEach(target => {
-      this.unsetActive(target)
-    })
-
-    const target = this.listItemTargets.find(
-      element => element.dataset.contentListIndexParam == evt.params.index,
-    )
-    this.setActive(target)
-  }
-
-  // Show a different PDF when the user selects it in the list
-  // Sends an event that tells the PDFController to display the selected PDF.
-  showPdf(evt) {
-    evt.preventDefault()
-    this.sendThubmnailClickedEvent(
-      evt.params.index,
-      evt.currentTarget.dataset.url,
-    )
-
-    const fileThumbActive = document?.querySelector(".file-thumb.active")
-    if (fileThumbActive) {
-      this.unsetActive(fileThumbActive)
-    }
-
-    this.setActive(evt.currentTarget)
-  }
-
-  sendThubmnailClickedEvent(index, fileUri) {
-    const event = new CustomEvent("thumbnail-clicked", {
-      detail: { index: index, fileUri: fileUri },
-    })
-    window.dispatchEvent(event)
+    this.listItemTargets.forEach(target => this.unsetActive(target))
+    this.setActive(item)
   }
 
   setActive(target) {

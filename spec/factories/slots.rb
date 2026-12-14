@@ -8,7 +8,6 @@ FactoryBot.define do
     file { association :media_file, :video, :world_downloadable, strategy: :build }
     type { 'video' }
     file_uri { 'https://stacks.stanford.edu/file/bc123df4567/abc_123.mp4' }
-    thumbnail { nil }
     index { 0 }
     size { 1 }
     selected { true }

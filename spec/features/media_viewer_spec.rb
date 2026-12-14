@@ -37,12 +37,12 @@ RSpec.describe 'Media viewer', :js do
         expect(page).to have_css('#about', visible: :hidden)
         expect(page).to have_css('#rights', visible: :hidden)
 
-        expect(page).to have_css('.media-thumb', count: 3)
+        expect(page).to have_css('.content-list-item', count: 3)
         # It indicates that one of the files is Stanford only
         expect(page).to have_css('.sul-embed-thumb-stanford-only', text: /Second Video$/)
         # One is restricted
         expect(page).to have_css('.sul-embed-location-restricted-text', text: '(Restricted)')
-        expect(page).to have_css('.media-thumb', text: '(Restricted) First Video')
+        expect(page).to have_css('.content-list-item', text: '(Restricted) First Video')
 
         # switch to the "Information" tab
         click_on 'Information'
@@ -170,7 +170,7 @@ RSpec.describe 'Media viewer', :js do
 
       within 'aside.open' do
         click_on 'Content'
-        expect(page).to have_css('.media-thumb.active', text: 'Program Notes')
+        expect(page).to have_css('.content-list-item.active', text: 'Program Notes')
       end
     end
 
@@ -259,10 +259,10 @@ RSpec.describe 'Media viewer', :js do
     it 'truncates at 45 characters of combined restriction and title text' do
       within 'aside' do
         click_on 'Content'
-        expect(page).to have_css('.media-thumb', text: /^\(Restricted\) The First Video Has An Overly Lo…$/)
+        expect(page).to have_css('.content-list-item', text: /^\(Restricted\) The First Video Has An Overly Lo…$/)
 
         # displays the whole title if it is under the length limit
-        expect(page).to have_css('.media-thumb', text: /^2nd Video Has A Long Title, But Not Too Long$/)
+        expect(page).to have_css('.content-list-item', text: /^2nd Video Has A Long Title, But Not Too Long$/)
       end
     end
   end

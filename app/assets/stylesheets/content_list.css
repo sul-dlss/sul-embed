@@ -1,10 +1,11 @@
-/* This is for the content list sidebar, that is use by the document and media viewers */
+/* This is for the content list sidebar, that is used by the document and media viewers */
 #content-list {
   --thumb-height: 75px;
 
-  .media-thumb,
-  .file-thumb {
+  .content-list-item {
     cursor: pointer;
+    height: var(--thumb-height);
+    text-align: center;
     list-style-type: none;
     border: 1px solid var(--border-color);
     margin-bottom: 0.5rem;
@@ -61,18 +62,6 @@
       width: 140px;
       text-align: left;
       overflow-wrap: anywhere;
-    }
-  }
-
-  .media-thumb {
-    height: var(--thumb-height);
-    text-align: center;
-  }
-
-  .file-thumb {
-    padding: 0.5rem;
-    svg {
-      vertical-align: middle;
     }
   }
 }

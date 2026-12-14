@@ -28,6 +28,15 @@ describe("Thumbnail", () => {
     expect(build(false)).not.toContain("active")
   })
 
+  it("escapes the label and URLs", () => {
+    const html = new Thumbnail({
+      fileUri: 'http://example.com/"file"',
+      fileLabel: "<b>Notes & more</b>",
+    }).build(0)
+    expect(html).toContain("&lt;b&gt;Notes &amp; more&lt;/b&gt;")
+    expect(html).toContain('data-url="http://example.com/&quot;file&quot;"')
+  })
+
   it("truncateWithEllipsis truncates text correctly", () => {
     const thumb = new Thumbnail({})
     const shortText = "short"
