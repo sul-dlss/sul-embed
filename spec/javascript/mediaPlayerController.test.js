@@ -63,17 +63,22 @@ describe("MediaPlayerController", () => {
       expect(controller.player.currentTime).toEqual(600)
     })
 
-    it("only cues the media the first time it loads", () => {
+    it("keeps its source when the media is authorized again", () => {
       const controller = buildController({ start: 90 })
 
-      initialize(controller)
+      controller.initializePlayer({
+        detail: { fileUri: FILE, location: "https://example.com/1.m3u8" },
+      })
       loadMetadata(controller)
       controller.player.currentTime = 200
 
-      // Coming back to this media from the content list loads it again
-      initialize(controller)
+      // Coming back to this media from the content list authorizes it again
+      controller.initializePlayer({
+        detail: { fileUri: FILE, location: "https://example.com/2.m3u8" },
+      })
       loadMetadata(controller)
 
+      expect(controller.player.src).toEqual("https://example.com/1.m3u8")
       expect(controller.player.currentTime).toEqual(200)
     })
 
