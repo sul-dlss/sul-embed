@@ -15,10 +15,6 @@ RSpec.describe 'metrics tracking', :js do
     context 'with a purl manifest' do
       let(:druid) { 'fr426cg9537' }
 
-      before do
-        stub_request(:get, 'https://purl.stanford.edu/fr426cg9537.xml')
-      end
-
       it 'tracks views' do
         visit iiif_path(url: 'https://purl.stanford.edu/fr426cg9537/iiif/manifest')
         wait_for_view
