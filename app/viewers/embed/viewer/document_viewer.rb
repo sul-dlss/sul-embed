@@ -44,6 +44,13 @@ module Embed
         @selected_file ||= requested_file || pdf_files.first
       end
 
+      # @return [Array<Embed::ContentListItem>]
+      def content_list_items
+        pdf_files.map do |file|
+          ContentListItem.new(file:, file_uri: file.file_url, thumbnail_url: nil, selected: file == selected_file)
+        end
+      end
+
       # @return [String, nil] the URL identifying the selected PDF in the IIIF manifest
       def selected_file_url
         selected_file&.file_url

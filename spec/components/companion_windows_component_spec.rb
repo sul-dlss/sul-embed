@@ -61,8 +61,7 @@ RSpec.describe CompanionWindowsComponent, type: :component do
     end
 
     let(:resource_file) { instance_double(Embed::Purl::Resource) }
-    let(:file) { instance_double(Embed::Purl::ResourceFile, file_url: '/url') }
-    let(:files) { [file, file] }
+    let(:files) { [build(:resource_file, :document), build(:resource_file, :document)] }
 
     context 'when purl object has no contents' do
       let(:contents) { [] }

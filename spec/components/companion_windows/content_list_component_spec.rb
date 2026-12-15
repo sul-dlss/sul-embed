@@ -3,45 +3,29 @@
 require 'rails_helper'
 
 RSpec.describe CompanionWindows::ContentListComponent, type: :component do
-  let(:component) { described_class.new(viewer:) }
-  let(:viewer) { instance_double(Embed::Viewer::DocumentViewer, purl_object:) }
-  let(:purl_object) do
-    instance_double(
-      Embed::Purl,
-      contents: instance_double(
-        Embed::Purl::Resource,
-        type: 'document',
-        files: [no_download_file, download_file],
-        druid: 'abc123'
-      ),
-      resource_files: [no_download_file, download_file]
-    )
-  end
-
-  let(:no_download_file) do
-    instance_double(Embed::Purl::ResourceFile,
-                    title: 'doc-abc456.pdf',
-                    no_download?: true)
-  end
-
-  let(:download_file) do
-    instance_double(Embed::Purl::ResourceFile,
-                    title: 'doc-abc123.pdf',
-                    location_restricted?: true,
-                    no_download?: false)
+  let(:viewer) { instance_double(Embed::Viewer::DocumentViewer, content_list_items: [item]) }
+  let(:item) do
+    Embed::ContentListItem.new(file: build(:resource_file, :document, label: 'Issue 1'),
+                               file_uri: 'https://stacks.stanford.edu/file/bc123df4567/issue-1.pdf',
+                               thumbnail_url: nil, selected: true)
   end
 
   before do
-    render_inline(component)
+    render_inline(described_class.new(viewer:))
   end
 
-  it 'renders content list section' do
-    expect(page).to have_css('ul#content-list')
-  end
-
-  describe '#resource_files_collection' do
-    it 'returns a list of all purl objects' do
-      expect(component.resource_files_collection).to eq([no_download_file, download_file])
-    end
+  it 'gives the items to the content list controller to draw' do
+    list = page.find('ul#content-list[data-controller="content-list"]')
+    expect(JSON.parse(list['data-content-list-items-value'])).to eq [
+      {
+        'fileUri' => 'https://stacks.stanford.edu/file/bc123df4567/issue-1.pdf',
+        'fileLabel' => 'Issue 1',
+        'thumbnailUrl' => nil,
+        'defaultIcon' => 'pdf-thumbnail-icon',
+        'isStanfordOnly' => false,
+        'isLocationRestricted' => false,
+        'isSelected' => true
+      }
+    ]
   end
 end

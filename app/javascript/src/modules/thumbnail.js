@@ -1,5 +1,5 @@
-// This draws thumbnails in the content list of the companion window component
-// Called by media_tag_controller.js
+// This draws an entry in the content list of the companion window component
+// Called by content_list_controller.js with data from Embed::ContentListItem
 export default class {
   constructor({
     fileUri,
@@ -31,7 +31,7 @@ export default class {
 
     let thumbnailIcon
     if (this.thumbnailUrl) {
-      thumbnailIcon = `<img data-controller="image" data-action="error->image#handleError auth-success@window->image#updateImage" class="square-icon" src="${this.thumbnailUrl}" alt="" />`
+      thumbnailIcon = `<img data-controller="image" data-action="error->image#handleError auth-success@window->image#updateImage" class="square-icon" src="${escapeHtml(this.thumbnailUrl)}" alt="" />`
     } else {
       thumbnailIcon = `<i class="${this.defaultIcon} default-thumbnail-icon"></i>`
     }
@@ -44,10 +44,10 @@ export default class {
       maxFileLabelLength -= restrictedText.length
     }
 
-    return `<li class="media-thumb ${activeClass}" data-action="click->content-list#showMedia keydown.enter->content-list#showMedia"
+    return `<li class="content-list-item ${activeClass}" data-action="click->content-list#show keydown.enter->content-list#show"
                 data-content-list-target="listItem" data-content-list-index-param="${index}"
-                data-url="${this.fileUri}"
-                aria-controls="main-display" role="tab" tabindex="0">
+                data-url="${escapeHtml(this.fileUri)}"
+                aria-controls="main-display" role="tab" tabindex="0" aria-selected="${this.isSelected}">
         ${thumbnailIcon}
         <span class="${labelClass} su-underline">
           ${stanfordOnlyScreenreaderText}${restrictedTextMarkup}
@@ -57,6 +57,15 @@ export default class {
   }
 
   truncateWithEllipsis(text, maxLen) {
-    return text.substr(0, maxLen - 1) + (text.length > maxLen ? "&hellip;" : "")
+    return (
+      escapeHtml(text.substr(0, maxLen - 1)) +
+      (text.length > maxLen ? "&hellip;" : "")
+    )
   }
+}
+
+function escapeHtml(text) {
+  const span = document.createElement("span")
+  span.textContent = text
+  return span.innerHTML.replaceAll('"', "&quot;")
 }

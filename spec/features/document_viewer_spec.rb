@@ -71,7 +71,7 @@ RSpec.describe 'PDF Viewer', :js do
     end
 
     it 'opens on the first PDF' do
-      expect(page).to have_css('.file-thumb.active', text: 'Issue 1', visible: :all)
+      expect(page).to have_css('.content-list-item.active', text: 'Issue 1', visible: :all)
 
       receive_manifest
       expect(displayed_pdf).to match(/\A#{Regexp.escape(issue_url(1))}\?time=\d+\z/)
@@ -81,8 +81,8 @@ RSpec.describe 'PDF Viewer', :js do
       let(:query) { { filename: 'issue-2.pdf' } }
 
       it 'opens on that PDF rather than the first one' do
-        expect(page).to have_css('.file-thumb.active', text: 'Issue 2', visible: :all)
-        expect(page).to have_css('.file-thumb.active', count: 1, visible: :all)
+        expect(page).to have_css('.content-list-item.active', text: 'Issue 2', visible: :all)
+        expect(page).to have_css('.content-list-item.active', count: 1, visible: :all)
 
         receive_manifest
         expect(displayed_pdf).to match(/\A#{Regexp.escape(issue_url(2))}\?time=\d+\z/)
@@ -93,7 +93,7 @@ RSpec.describe 'PDF Viewer', :js do
       let(:query) { { filename: 'nope.pdf' } }
 
       it 'falls back to the first PDF' do
-        expect(page).to have_css('.file-thumb.active', text: 'Issue 1', visible: :all)
+        expect(page).to have_css('.content-list-item.active', text: 'Issue 1', visible: :all)
 
         receive_manifest
         expect(displayed_pdf).to match(/\A#{Regexp.escape(issue_url(1))}\?time=\d+\z/)
@@ -107,7 +107,7 @@ RSpec.describe 'PDF Viewer', :js do
         receive_manifest
         expect(displayed_pdf).to match(/\A#{Regexp.escape(issue_url(2))}\?time=\d+#page=3\z/)
 
-        find('.file-thumb', text: 'Issue 1', visible: :all).execute_script('this.click()')
+        find('.content-list-item', text: 'Issue 1', visible: :all).execute_script('this.click()')
         expect(page).to have_css(%(.sul-embed-pdf object[data^="#{issue_url(1)}"]), visible: :all)
         expect(displayed_pdf).to match(/\A#{Regexp.escape(issue_url(1))}\?time=\d+\z/)
       end
@@ -130,7 +130,7 @@ RSpec.describe 'PDF Viewer', :js do
 
       it 'scrolls the content list to show it' do
         within 'aside.open' do
-          expect(page).to have_css('.file-thumb.active', text: 'Issue 30')
+          expect(page).to have_css('.content-list-item.active', text: 'Issue 30')
         end
 
         page.document.synchronize do
