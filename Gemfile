@@ -24,6 +24,7 @@ group :development, :test do
   gem 'debug', platforms: %i[mri]
   gem 'druid-tools'
   gem 'factory_bot_rails', '~> 6.4'
+  gem 'herb', '~> 0.10'
   gem 'high_voltage'
   gem 'rspec'
   gem 'rspec-rails'

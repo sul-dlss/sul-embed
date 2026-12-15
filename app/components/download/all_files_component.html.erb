@@ -1,5 +1,5 @@
 <% if display_download_all? %>
-  <a href='<%= download_url %>' target="_blank" class="su-underline" rel="noopener noreferrer nofollow">
+  <a href="<%= download_url %>" target="_blank" class="su-underline" rel="noopener noreferrer nofollow">
     Download zip of all files</a>
   <%= render Icons::StanfordOnlyComponent.new if any_stanford_only_files? %>
   (<%= pretty_filesize %> uncompressed)
