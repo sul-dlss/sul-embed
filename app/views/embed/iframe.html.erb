@@ -4,13 +4,13 @@
     <script src="//js.honeybadger.io/v6.17/honeybadger.min.js" type="text/javascript"></script>
     <script type="text/javascript">
       Honeybadger.configure({
-        apiKey: '<%= Honeybadger.config.get(:api_key) %>',
-        environment: '<%= Honeybadger.config.get(:env) %>',
+        apiKey: <%== Honeybadger.config.get(:api_key).to_json %>,
+        environment: <%== Honeybadger.config.get(:env).to_json %>,
         debug: false,
         onerror: true
       });
     </script>
-    <%= render 'analytics' %>
+    <%= render 'embed/analytics' %>
     <%= javascript_importmap_tags @embed_response.viewer.importmap if @embed_response.viewer.importmap %>
     <%= stylesheet_link_tag @embed_response.viewer.stylesheet %>
     <%= tag :link, rel: "up", href: @embed_response.request.purl_object.first_collection_url if @embed_response && @embed_response.request.purl_object.first_collection_url %>

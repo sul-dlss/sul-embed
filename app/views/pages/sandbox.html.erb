@@ -105,23 +105,23 @@
   <form action="" class="form-params">
     <%= text_field_tag 'api-endpoint', "//#{request.host}:#{request.port}#{embed_path}", class: 'api-endpoint', size: 50 %>/?url=
     <%= text_field_tag 'url-scheme', params[:url] || 'https://purl.stanford.edu/tn629pk3948', class:'url-scheme', size: 50 %>
-    <label for="">&format=</label>
+    <label for="">&amp;format=</label>
     <select name="select-format" id="select-format">
       <option value="json">JSON</option>
       <option value="xml">XML</option>
     </select>
-    <label for="">&maxwidth=</label><input type="text" class="max-width" size="4" value="">
-    <label for="">&maxheight=</label><input type="text" class="max-height" size="4" value="">
+    <label for="">&amp;maxwidth=</label><input type="text" class="max-width" size="4" value="">
+    <label for="">&amp;maxheight=</label><input type="text" class="max-height" size="4" value="">
     <br>
-    <label for="hide-title">Hide title?</label> <input type="checkbox" id="hide-title" class="hide-title" />
-    <label for="hide-search">Hide search?</label> <input type="checkbox" id="hide-search" class="hide-search" />
-    <label for="hide-search">Minimum files for search:</label> <input type="text" id="min-files" class="min-files" value="10" length="2" />
-    <label for="hide-embed">Hide embed?</label> <input type="checkbox" id="hide-embed" class="hide-embed" />
-    <label for="hide-download">Hide download?</label> <input type="checkbox" id="hide-download" class="hide-download" />
-    <label for="canvas-index">Canvas index</label> <input type="number" id="canvas-index" class="canvas-index" />
-    <label for="filename">Filename</label> <input type="text" id="filename" class="filename" />
-    <label for="t">Start time (seconds)</label> <input type="number" id="t" class="t" min="0" step="any" />
-    <label for="caption-filename">Caption filename</label> <input type="text" id="caption-filename" class="caption-filename" />
+    <label for="hide-title">Hide title?</label> <input type="checkbox" id="hide-title" class="hide-title">
+    <label for="hide-search">Hide search?</label> <input type="checkbox" id="hide-search" class="hide-search">
+    <label for="hide-search">Minimum files for search:</label> <input type="text" id="min-files" class="min-files" value="10" length="2">
+    <label for="hide-embed">Hide embed?</label> <input type="checkbox" id="hide-embed" class="hide-embed">
+    <label for="hide-download">Hide download?</label> <input type="checkbox" id="hide-download" class="hide-download">
+    <label for="canvas-index">Canvas index</label> <input type="number" id="canvas-index" class="canvas-index">
+    <label for="filename">Filename</label> <input type="text" id="filename" class="filename">
+    <label for="t">Start time (seconds)</label> <input type="number" id="t" class="t" min="0" step="any">
+    <label for="caption-filename">Caption filename</label> <input type="text" id="caption-filename" class="caption-filename">
     <br>
     <input type="button" class="btn-render" value="Embed">
   </form>
@@ -148,7 +148,7 @@
           <ul>
             <% items.each do |item| %>
               <li>
-                <a href="#" onclick="openPurl('<%= item.purl %>')">
+                <a href="#" onclick="openPurl(<%= item.purl.to_json %>)"> <%# herb:disable html-anchor-require-href %>
                   <%= item.label %>
                 </a>- <%= item.purl %>
               </li>

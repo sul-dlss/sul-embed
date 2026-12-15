@@ -2,7 +2,7 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  const debug = <%= Settings.analytics_debug %>
+  const debug = <%= Settings.analytics_debug.to_json %>
   gtag('js', new Date());
   // To turn off debug mode, exclude the parameter altogether (cannot just set to false)
   // See https://support.google.com/analytics/answer/7201382?hl=en#zippy=%2Cgoogle-tag-websites
@@ -25,7 +25,7 @@
   ahoy.configure({
     visitDuration: 60, // measured in minutes; this is Zenodo's default
     cookies: false, // use anonymity sets instead
-    urlPrefix: "<%= Settings.metrics_api_url %>",
+    urlPrefix: <%== Settings.metrics_api_url.to_json %>,
   });
 </script>
 <% end %>
