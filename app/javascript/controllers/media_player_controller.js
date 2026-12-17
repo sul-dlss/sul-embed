@@ -68,6 +68,11 @@ export default class extends Controller {
     )
     // We only take action if this event is for this element
     if (evt.detail.fileUri != this.uriValue) return
+    // Selecting this media again in the content list authorizes it again. Keep the source we
+    // already have so playback resumes where the user left off.
+    if (this.sourceLoaded) return
+
+    this.sourceLoaded = true
 
     // The probe service returns an HLS (m3u8) streaming URL, which must be played through hls.js.
     // Only when we fall back to the direct file do we use its stored mimetype. The content type
@@ -85,12 +90,10 @@ export default class extends Controller {
     reloadTextTracks(this.player)
   }
 
-  // Cue the media to the requested start time once it knows its duration. This only happens the
-  // first time the media loads: coming back to it from the content list starts it over as usual.
+  // Cue the media to the requested start time once it knows its duration.
   cueToStart() {
-    if (!this.hasStartValue || this.startCued) return
+    if (!this.hasStartValue) return
 
-    this.startCued = true
     this.player.addEventListener(
       "loadedmetadata",
       () => {
