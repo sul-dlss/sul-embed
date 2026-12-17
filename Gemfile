@@ -48,7 +48,6 @@ group :deployment do
   gem 'capistrano-bundler'
   gem 'capistrano-passenger'
   gem 'capistrano-rails'
-  gem 'capistrano-shared_configs'
   gem 'dlss-capistrano'
 end
 
