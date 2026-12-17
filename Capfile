@@ -29,7 +29,6 @@ require 'capistrano/bundler'
 require 'capistrano/rails/assets'
 require 'capistrano/honeybadger'
 require 'capistrano/passenger'
-require 'capistrano/shared_configs'
 require 'dlss/capistrano'
 
 # Loads custom tasks from `lib/capistrano/tasks' if you have any defined.

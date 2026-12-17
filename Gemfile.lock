@@ -457,7 +457,6 @@ DEPENDENCIES
   capistrano-bundler
   capistrano-passenger
   capistrano-rails
-  capistrano-shared_configs
   capybara
   cocina_display (~> 3.0)
   config
