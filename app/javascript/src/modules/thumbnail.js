@@ -1,5 +1,5 @@
 // This draws an entry in the content list of the companion window component
-// Called by content_list_controller.js with data from Embed::ContentListItem
+// Called by content_list_controller.js with an entry from content_list_items.js
 export default class {
   constructor({
     fileUri,
@@ -19,7 +19,7 @@ export default class {
     this.fileLabel = fileLabel
   }
 
-  build(index) {
+  build() {
     const activeClass = this.isSelected ? "active" : ""
     let labelClass = "text"
     let stanfordOnlyScreenreaderText = ""
@@ -45,7 +45,7 @@ export default class {
     }
 
     return `<li class="content-list-item ${activeClass}" data-action="click->content-list#show keydown.enter->content-list#show"
-                data-content-list-target="listItem" data-content-list-index-param="${index}"
+                data-content-list-target="listItem"
                 data-url="${escapeHtml(this.fileUri)}"
                 aria-controls="main-display" role="tab" tabindex="0" aria-selected="${this.isSelected}">
         ${thumbnailIcon}

@@ -13,7 +13,7 @@ describe("Thumbnail", () => {
         "A very long label that should be truncated properly in the markup",
     })
 
-    const html = thumb.build(0)
+    const html = thumb.build()
     expect(html).toContain("sul-embed-thumb-stanford-only")
     expect(html).toContain("(Restricted)")
     expect(html).toContain("default-thumbnail-icon")
@@ -22,7 +22,7 @@ describe("Thumbnail", () => {
 
   it("highlights the entry the viewer opened on, whatever its position", () => {
     const build = isSelected =>
-      new Thumbnail({ fileLabel: "label", isSelected }).build(3)
+      new Thumbnail({ fileLabel: "label", isSelected }).build()
 
     expect(build(true)).toContain("active")
     expect(build(false)).not.toContain("active")
@@ -32,7 +32,7 @@ describe("Thumbnail", () => {
     const html = new Thumbnail({
       fileUri: 'http://example.com/"file"',
       fileLabel: "<b>Notes & more</b>",
-    }).build(0)
+    }).build()
     expect(html).toContain("&lt;b&gt;Notes &amp; more&lt;/b&gt;")
     expect(html).toContain('data-url="http://example.com/&quot;file&quot;"')
   })

@@ -1,6 +1,9 @@
 <%= render TabpanelComponent.new(id: 'object-content', title: 'Contents') do |component| %>
   <% component.with_body do %>
     <%= tag.ul id: 'content-list', role: 'tablist',
-               data: { controller: 'content-list', content_list_items_value: viewer.content_list_items.to_json } %>
+               data: { controller: 'content-list',
+                       action: 'iiif-manifest-received@window->content-list#draw',
+                       content_list_selected_file_url_value: viewer.selected_file_url,
+                       content_list_formats_value: viewer.content_list_formats.to_json } %>
   <% end %>
 <% end %>

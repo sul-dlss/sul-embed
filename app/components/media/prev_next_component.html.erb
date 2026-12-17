@@ -7,7 +7,7 @@
         disabled: @resource_index.zero?,
         aria: { label: 'Previous item' },
         data: { prev_next_content_list_outlet: '#content-list',
-                prev_next_index_param: @resource_index - 1 }
+                prev_next_offset_param: -1 }
       ) do %>
       <%= arrow %>
     <% end %>
@@ -18,7 +18,7 @@
         disabled: @resource_index + 1 == @size,
         aria: { label: 'Next item' },
         data: { prev_next_content_list_outlet: '#content-list',
-                prev_next_index_param: @resource_index + 1 }
+                prev_next_offset_param: 1 }
       ) do %>
       <%= arrow %>
     <% end %>

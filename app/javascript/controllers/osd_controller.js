@@ -16,10 +16,7 @@ export default class extends Controller {
     if (this.element.dataset.selected === "true") {
       setTimeout(() => {
         const event = new CustomEvent("thumbnail-clicked", {
-          detail: {
-            index: Number(this.element.dataset.index),
-            fileUri: this.urlValue,
-          },
+          detail: { fileUri: this.element.dataset.fileUri },
         })
         this.initializeViewer(event)
       }, 500)
@@ -32,7 +29,7 @@ export default class extends Controller {
 
     // only load viewer if the image has been clicked in the sidebar
     // and the viewer has never been initialized.
-    if (this.viewer || this.element.dataset.index != String(evt.detail.index))
+    if (this.viewer || this.element.dataset.fileUri !== evt.detail.fileUri)
       return
     this.viewer = OpenSeadragon({
       id: this.element.id,

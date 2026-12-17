@@ -55,15 +55,8 @@ RSpec.describe 'PDF Viewer', :js do
       "https://stacks.stanford.edu/file/bc123df4567/issue-#{number}.pdf"
     end
 
-    # Stands in for the manifest the viewer would fetch from purl, which paints each PDF on a canvas
-    def receive_manifest
-      canvases = issues.map do |number|
-        { items: [{ items: [{ motivation: 'painting', body: { id: issue_url(number), format: 'application/pdf' } }] }] }
-      end
-      manifest = { items: canvases }.to_json
-      page.execute_script <<~JAVASCRIPT
-        window.dispatchEvent(new CustomEvent("iiif-manifest-received", { detail: #{manifest} }))
-      JAVASCRIPT
+    before do
+      receive_manifest(purl)
     end
 
     def displayed_pdf
@@ -73,7 +66,6 @@ RSpec.describe 'PDF Viewer', :js do
     it 'opens on the first PDF' do
       expect(page).to have_css('.content-list-item.active', text: 'Issue 1', visible: :all)
 
-      receive_manifest
       expect(displayed_pdf).to match(/\A#{Regexp.escape(issue_url(1))}\?time=\d+\z/)
     end
 
@@ -83,8 +75,6 @@ RSpec.describe 'PDF Viewer', :js do
       it 'opens on that PDF rather than the first one' do
         expect(page).to have_css('.content-list-item.active', text: 'Issue 2', visible: :all)
         expect(page).to have_css('.content-list-item.active', count: 1, visible: :all)
-
-        receive_manifest
         expect(displayed_pdf).to match(/\A#{Regexp.escape(issue_url(2))}\?time=\d+\z/)
       end
     end
@@ -94,8 +84,6 @@ RSpec.describe 'PDF Viewer', :js do
 
       it 'falls back to the first PDF' do
         expect(page).to have_css('.content-list-item.active', text: 'Issue 1', visible: :all)
-
-        receive_manifest
         expect(displayed_pdf).to match(/\A#{Regexp.escape(issue_url(1))}\?time=\d+\z/)
       end
     end
@@ -104,7 +92,6 @@ RSpec.describe 'PDF Viewer', :js do
       let(:query) { { filename: 'issue-2.pdf', page: '3' } }
 
       it 'opens that PDF to the page, but opens the others at the start' do
-        receive_manifest
         expect(displayed_pdf).to match(/\A#{Regexp.escape(issue_url(2))}\?time=\d+#page=3\z/)
 
         find('.content-list-item', text: 'Issue 1', visible: :all).execute_script('this.click()')

@@ -3,21 +3,20 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = []
   static values = {
-    index: Number,
+    fileUri: String,
   }
 
   toggleVisibility(event) {
-    const index = event.detail.index
-    this.element.hidden = this.indexValue !== index
-    this.pauseAllMedia(index)
+    this.element.hidden = this.fileUriValue !== event.detail.fileUri
+    this.pauseAllMedia()
   }
 
-  // switch transcript if media object index is the same as the visible index.
-  pauseAllMedia(index) {
+  // switch transcript to this media object if it is the one now shown.
+  pauseAllMedia() {
     const mediaObject = this.element.querySelector("hlsjs-video")
     if (mediaObject) {
       mediaObject.pause()
-      if (mediaObject.dataset.index == index) {
+      if (!this.element.hidden) {
         window.dispatchEvent(
           new CustomEvent("switch-transcript", { detail: mediaObject }),
         )

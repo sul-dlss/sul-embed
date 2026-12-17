@@ -51,7 +51,7 @@ RSpec.describe Media::PdfComponent, type: :component do
     let(:selected) { false }
 
     it 'is hidden until its thumbnail is clicked' do
-      expect(rendered_content).to have_css('[data-media-wrapper-index-value="1"][hidden]', visible: :all)
+      expect(rendered_content).to have_css('[data-controller="media-wrapper"][hidden]', visible: :all)
     end
   end
 end

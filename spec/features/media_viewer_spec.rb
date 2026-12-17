@@ -17,6 +17,7 @@ RSpec.describe 'Media viewer', :js do
   before do
     allow(Embed::Purl).to receive(:find).and_return(purl)
     visit iframe_path(url: "#{Settings.purl_url}/ignored", **query)
+    receive_manifest(purl)
   end
 
   context 'with multiple A/V files' do
@@ -151,6 +152,21 @@ RSpec.describe 'Media viewer', :js do
         expect(page).to have_text('Program Notes')
       end
     end
+
+    it 'shows the item chosen in the content list or with the previous and next buttons' do
+      video = '[data-media-wrapper-file-uri-value$="/abc_123.mp4"]'
+      pdf = '[data-media-wrapper-file-uri-value$="/program_notes.pdf"]'
+
+      find('.content-list-item', text: 'Program Notes', visible: :all).execute_script('this.click()')
+      expect(page).to have_css(pdf, visible: :visible)
+      expect(page).to have_css(video, visible: :hidden)
+      expect(page).to have_css('.content-list-item.active', text: 'Program Notes', visible: :all)
+
+      within(pdf) { click_on 'Previous item' }
+      expect(page).to have_css(video, visible: :visible)
+      expect(page).to have_css(pdf, visible: :hidden)
+      expect(page).to have_css('.content-list-item.active', text: 'First Video', visible: :all)
+    end
   end
 
   context 'when a filename is requested' do
@@ -166,7 +182,7 @@ RSpec.describe 'Media viewer', :js do
     it 'opens on that file rather than the first one' do
       # The PDF is on screen and the video it would otherwise have opened on is not
       expect(page).to have_css('div .sul-embed-pdf', visible: :visible)
-      expect(page).to have_css('[data-media-wrapper-index-value="0"]', visible: :hidden)
+      expect(page).to have_css('[data-media-wrapper-file-uri-value$="/abc_123.mp4"]', visible: :hidden)
 
       within 'aside.open' do
         click_on 'Content'
@@ -199,7 +215,7 @@ RSpec.describe 'Media viewer', :js do
       let(:query) { { filename: 'nope.pdf' } }
 
       it 'falls back to the first resource' do
-        expect(page).to have_css('[data-media-wrapper-index-value="0"]', visible: :visible)
+        expect(page).to have_css('[data-media-wrapper-file-uri-value$="/abc_123.mp4"]', visible: :visible)
         expect(page).to have_css('div .sul-embed-pdf', visible: :hidden)
       end
     end
@@ -220,7 +236,7 @@ RSpec.describe 'Media viewer', :js do
     let(:query) { { filename: 'second.mp4', t: '90' } }
 
     it 'cues the requested file to that time' do
-      expect(page).to have_css('[data-media-wrapper-index-value="1"] [data-media-player-start-value="90.0"]',
+      expect(page).to have_css('[data-media-wrapper-file-uri-value$="/second.mp4"] [data-media-player-start-value="90.0"]',
                                visible: :all)
       expect(page).to have_css('[data-media-player-start-value]', count: 1, visible: :all)
       expect(page).to have_css('#sul-embed-object[data-transcript-start-value="90.0"]', visible: :all)
@@ -231,7 +247,7 @@ RSpec.describe 'Media viewer', :js do
 
       it 'opens the transcript and captions in its language' do
         expect(page).to have_css('#sul-embed-object[data-transcript-language-value="en"]', visible: :all)
-        expect(page).to have_css('[data-media-wrapper-index-value="1"] track[default][srclang="en"]', visible: :all)
+        expect(page).to have_css('[data-media-wrapper-file-uri-value$="/second.mp4"] track[default][srclang="en"]', visible: :all)
       end
     end
 
