@@ -35,8 +35,12 @@ RSpec.describe Media::WrapperComponent, type: :component do
   end
 
   describe 'the resource the viewer opens on' do
+    it 'is identified by its file, so the content list can show it' do
+      expect(page).to have_css('[data-media-wrapper-file-uri-value="https://stacks.stanford.edu/file/bc123df4567/abc_123.mp4"]')
+    end
+
     it 'is visible' do
-      expect(page).to have_no_css('[data-media-wrapper-index-value="0"][hidden]', visible: :all)
+      expect(page).to have_no_css('[data-controller="media-wrapper"][hidden]', visible: :all)
     end
 
     context 'when another resource was selected' do
@@ -44,7 +48,7 @@ RSpec.describe Media::WrapperComponent, type: :component do
       let(:index) { 2 }
 
       it 'is hidden' do
-        expect(page).to have_css('[data-media-wrapper-index-value="2"][hidden]', visible: :all)
+        expect(page).to have_css('[data-controller="media-wrapper"][hidden]', visible: :all)
       end
     end
   end

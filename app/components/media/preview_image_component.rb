@@ -14,13 +14,13 @@ module Media
 
     attr_reader :druid, :slot
 
-    delegate :file, :index, :selected?, to: :slot
+    delegate :file, :file_uri, :index, :selected?, to: :slot
 
     def call
       render WrapperComponent.new(slot:) do
         tag.div(class: 'osd', id: "openseadragon-#{index}",
                 data: { controller: 'osd', osd_url_value:, osd_nav_images_value:,
-                        index:, selected: selected?,
+                        file_uri:, selected: selected?,
                         action: 'thumbnail-clicked@window->osd#initializeViewer' })
       end
     end

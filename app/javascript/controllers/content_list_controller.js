@@ -1,13 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 import Thumbnail from "src/modules/thumbnail"
+import contentListItems from "src/modules/content_list_items"
 
 export default class extends Controller {
   static targets = ["listItem"]
-  static values = { items: Array }
+  static values = { selectedFileUrl: String, formats: Array }
 
   connect() {
-    this.drawItems()
-
     // The viewer can open on an item far down a long list; we need to wait
     // until it's onscreen and then scroll down to whatever item is active
     this.revealObserver = new ResizeObserver(() => this.revealActiveItem())
@@ -54,10 +53,16 @@ export default class extends Controller {
     }
   }
 
-  // Draws the list from the items the server provided (see Embed::ContentListItem)
-  drawItems() {
-    this.element.innerHTML = this.itemsValue
-      .map((item, index) => new Thumbnail(item).build(index))
+  // Draws the list from the IIIF manifest once it has loaded. The viewer opens on the
+  // selected file, or on the first one when none was selected or it is not in the manifest.
+  draw(evt) {
+    const items = contentListItems(evt.detail, this.formatsValue)
+    const selected =
+      items.find(item => item.fileUri === this.selectedFileUrlValue) || items[0]
+    this.element.innerHTML = items
+      .map(item =>
+        new Thumbnail({ ...item, isSelected: item === selected }).build(),
+      )
       .join("")
   }
 
@@ -68,7 +73,7 @@ export default class extends Controller {
     const item = evt.currentTarget
     window.dispatchEvent(
       new CustomEvent("thumbnail-clicked", {
-        detail: { index: evt.params.index, fileUri: item.dataset.url },
+        detail: { fileUri: item.dataset.url },
       }),
     )
 

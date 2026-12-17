@@ -9,7 +9,7 @@ module Media
 
     attr_reader :slot
 
-    delegate :file, :index, :size, :selected?, to: :slot
+    delegate :file, :file_uri, :index, :size, :selected?, to: :slot
 
     def call
       tag.div(style: 'flex: 1 0 100%;',
@@ -26,7 +26,7 @@ module Media
     def wrapper_data
       {
         controller: 'media-wrapper',
-        media_wrapper_index_value: index,
+        media_wrapper_file_uri_value: file_uri,
         action: 'thumbnail-clicked@window->media-wrapper#toggleVisibility'
       }
     end

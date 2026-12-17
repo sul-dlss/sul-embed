@@ -3,8 +3,6 @@
 module Embed
   module Viewer
     class Media < CommonViewer
-      include Embed::StacksImage
-
       def component
         MediaComponent
       end
@@ -41,12 +39,9 @@ module Embed
         requested if requested&.finite? && !requested.negative?
       end
 
-      # @return [Array<Embed::ContentListItem>]
-      def content_list_items
-        displayable_resources.each_with_index.map do |resource, index|
-          ContentListItem.new(file: resource.primary_file, file_uri: resource.primary_file_url,
-                              thumbnail_url: content_list_thumbnail_url(resource), selected: index == selected_index)
-        end
+      # The media types of the files the content list shows (see content_list_items.js)
+      def content_list_formats
+        %w[video/ audio/ image/ application/pdf]
       end
 
       # @return [Embed::Purl::MediaFile] the requested caption file
@@ -64,13 +59,6 @@ module Embed
       end
 
       private
-
-      # An image resource carries no separate thumbnail file; it is its own thumbnail.
-      # The 74,73 size accounts for the additional pixel size returned by the image server.
-      def content_list_thumbnail_url(resource)
-        thumbnail = resource.type == 'image' ? resource.primary_file : resource.thumbnail
-        stacks_square_url(purl_object.druid, thumbnail.title, size: '74,73') if thumbnail
-      end
 
       def requested_index
         return if embed_request.filename.blank?

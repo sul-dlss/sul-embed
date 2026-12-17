@@ -3,29 +3,19 @@
 require 'rails_helper'
 
 RSpec.describe CompanionWindows::ContentListComponent, type: :component do
-  let(:viewer) { instance_double(Embed::Viewer::DocumentViewer, content_list_items: [item]) }
-  let(:item) do
-    Embed::ContentListItem.new(file: build(:resource_file, :document, label: 'Issue 1'),
-                               file_uri: 'https://stacks.stanford.edu/file/bc123df4567/issue-1.pdf',
-                               thumbnail_url: nil, selected: true)
+  let(:viewer) do
+    instance_double(Embed::Viewer::DocumentViewer, selected_file_url: 'https://stacks.stanford.edu/file/bc123df4567/issue-1.pdf',
+                                                   content_list_formats: ['application/pdf'])
   end
 
   before do
     render_inline(described_class.new(viewer:))
   end
 
-  it 'gives the items to the content list controller to draw' do
+  it 'draws the list from the IIIF manifest, opening on the selected file' do
     list = page.find('ul#content-list[data-controller="content-list"]')
-    expect(JSON.parse(list['data-content-list-items-value'])).to eq [
-      {
-        'fileUri' => 'https://stacks.stanford.edu/file/bc123df4567/issue-1.pdf',
-        'fileLabel' => 'Issue 1',
-        'thumbnailUrl' => nil,
-        'defaultIcon' => 'pdf-thumbnail-icon',
-        'isStanfordOnly' => false,
-        'isLocationRestricted' => false,
-        'isSelected' => true
-      }
-    ]
+    expect(list['data-action']).to eq 'iiif-manifest-received@window->content-list#draw'
+    expect(list['data-content-list-selected-file-url-value']).to eq 'https://stacks.stanford.edu/file/bc123df4567/issue-1.pdf'
+    expect(JSON.parse(list['data-content-list-formats-value'])).to eq ['application/pdf']
   end
 end

@@ -36,7 +36,6 @@ module Media
 
     def player_data
       {
-        index:,
         controller: 'media-player',
         media_player_uri_value: file.file_url,
         media_player_start_value: @start_time,
@@ -61,7 +60,7 @@ module Media
         playsinline: true,
         # content_type describes the direct file (media_src fallback). The streamed URL provided by
         # the probe service is always HLS, so the player controller overrides the type in that case.
-        data: { content_type: file.mimetype, index:, media_src: file.file_url,
+        data: { content_type: file.mimetype, media_src: file.file_url,
                 captions: caption_data },
         class: 'sul-embed-media-file',
         # So that VTT can be downloaded when download:stanford

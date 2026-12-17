@@ -13,7 +13,7 @@ module Media
 
     attr_reader :slot, :page
 
-    delegate :file_uri, :index, to: :slot
+    delegate :file_uri, to: :slot
 
     def call
       render WrapperComponent.new(slot:) do
@@ -23,7 +23,6 @@ module Media
 
     def pdf_data
       { controller: 'pdf', pdf_uri_value: file_uri,
-        index:,
         action: 'iiif-manifest-received@window->file-auth#parseFiles ' \
                 'auth-success@window->pdf#show' }.tap do |data|
         data[:pdf_page_value] = page if page

@@ -65,38 +65,6 @@ RSpec.describe Embed::Viewer::Media do
     end
   end
 
-  describe '#content_list_items' do
-    subject(:items) { media_viewer.content_list_items }
-
-    it 'lists the displayable resources, marking the one the viewer opens on' do
-      expect(items.map(&:file_uri)).to eq [
-        'https://stacks.stanford.edu/file/bc123df4567/abc_123.mp4',
-        media_viewer.displayable_resources[1].primary_file_url,
-        'https://stacks.stanford.edu/file/bc123df4567/program_notes.pdf'
-      ]
-      expect(items.map(&:selected)).to eq [true, false, false]
-    end
-
-    it 'uses the thumbnail file, an image as its own thumbnail, and no thumbnail when there is none' do
-      expect(items[0].thumbnail_url).to match(%r{%2Fvideo_1/square/74,73/})
-      expect(items[1].thumbnail_url).to match(%r{%2Fimage_001/square/74,73/})
-      expect(items[2].thumbnail_url).to be_nil
-    end
-
-    context 'when a video has a jpg, but no jp2' do
-      let(:purl) do
-        build(:purl, :video, contents: [
-                build(:resource, :video, files: [build(:media_file, :video),
-                                                 build(:media_file, :image, mimetype: 'image/jpeg')])
-              ])
-      end
-
-      it 'does not use secondary files like jpgs as thumbnails' do
-        expect(items.first.thumbnail_url).to be_nil
-      end
-    end
-  end
-
   describe '#selected_file_url' do
     it 'identifies the opening resource the way the IIIF manifest does' do
       expect(media_viewer.selected_file_url)
