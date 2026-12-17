@@ -22,6 +22,9 @@ Capybara.register_driver :selenium_chrome_headless do |app|
   browser_options = Selenium::WebDriver::Chrome::Options.new
   browser_options.add_argument('--headless=new')
   browser_options.add_argument('--window-size=1920,1080')
+  # Chrome 159+ no longer falls back to software WebGL without this, so the
+  # map viewers can't render on CI runners, which have no GPU.
+  browser_options.add_argument('--enable-unsafe-swiftshader')
   Capybara::Selenium::Driver.new(app, browser: :chrome, options: browser_options)
 end
 
