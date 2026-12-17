@@ -92,6 +92,36 @@ RSpec.describe 'metrics tracking', :js do
     end
   end
 
+  context 'when a content blocker prevents ahoy.js from loading' do
+    let(:druid) { 'bc123df4567' }
+    let(:purl) { build(:purl, :file, druid:) }
+
+    let(:browser) { page.driver.browser }
+
+    let!(:error_collector) do
+      browser.execute_cdp('Page.addScriptToEvaluateOnNewDocument', source: <<~JS)
+        window.jsErrors = [];
+        window.addEventListener('error', (event) => window.jsErrors.push(event.message));
+      JS
+    end
+
+    before do
+      browser.execute_cdp('Network.enable')
+      browser.execute_cdp('Network.setBlockedURLs', urls: ['*ahoy.js*'])
+    end
+
+    after do
+      browser.execute_cdp('Page.removeScriptToEvaluateOnNewDocument', identifier: error_collector['identifier'])
+      browser.execute_cdp('Network.setBlockedURLs', urls: [])
+    end
+
+    it 'renders the viewer without javascript errors' do
+      visit_iframe_response(druid)
+      expect(page).to have_css('.sul-embed-container')
+      expect(page.evaluate_script('window.jsErrors')).to eq []
+    end
+  end
+
   describe 'file viewer' do
     let(:druid) { 'bc123df4567' }
     let(:purl) { build(:purl, :file, druid:) }
